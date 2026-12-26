@@ -2,17 +2,14 @@
 // @name         CustomLogs — Rodina RP
 // @namespace    customlogs.rodina
 // @version      5.7.0
-// @description  Пробив, Вирты, баны по датам, логирование, администрация по серверам и профиль
+// @description  Пробив, Вирты, логирование и профиль
 // @match        https://rodina.logsparser.info/*
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_xmlhttpRequest
 // @connect      raw.githubusercontent.com
-// @connect      forum.rodina-rp.com
 // @connect      ipwho.is
 // @run-at       document-idle
-// @updateURL    https://raw.githubusercontent.com/customkaa/customlogs/main/customlogs.user.js
-// @downloadURL  https://raw.githubusercontent.com/customkaa/customlogs/main/customlogs.user.js
 // ==/UserScript==
 
 (function () {
@@ -26,7 +23,6 @@
   const VERSION = 'v5.8.0';
   const VERSION_NUM = '5.8.0';
   const UPDATE_URL = 'https://raw.githubusercontent.com/customkaa/customlogs/main/customlogs.user.js';
-  const FORUM_URL = 'https://forum.rodina-rp.com/threads/1144/post-6319999';
   const OWNER_NICK = 'without_custom';
   const OWNER_PASS = '124578';
 
@@ -45,7 +41,6 @@
   const FILE_CD_MS = 5000;
   const MAX_UPLOAD_MB = 20;
   const CD_MIN = 0.5, CD_MAX = 60, CD_DEF = 5;
-  const QUOTE_MS = 2 * 60 * 1000;
   const WAIT_MS = 5 * 60 * 1000;               // ошибка сайта (409/429/503): ждём 5 минут
   const MAX_WAITS = 6;
 
@@ -59,16 +54,6 @@
     error: 'ой, что то не так, меня поставили на колени',
     streak: 'Хозяин, ваш огонек стал другим, проверьте',
   };
-  const QUOTES = [
-    ['Пока есть цель, дорога никогда не бывает слишком длинной.', 'Макима'],
-    ['Сомневаешься — значит, ещё не выбрал, ради чего идти дальше.', 'Айзен'],
-    ['Если боишься тьмы, то никогда не увидишь, что за ней.', 'Канеки'],
-    ['Силу даёт не оружие, а то, ради кого ты готов стоять до конца.', 'Ребекка'],
-    ['Каждый проигрыш — это просто пауза перед следующей попыткой.', 'Макима'],
-    ['Не отводи взгляд: именно там, где страшно, и спрятан ответ.', 'Канеки'],
-    ['Мир не ждёт, пока ты будешь готов. Начни — и готовность придёт.', 'Айзен'],
-    ['Тот, кто сражается, может проиграть. Тот, кто не сражается, уже проиграл.', 'Ребекка'],
-  ];
 
   /* ---------- Персонажи ----------
      fx — анимация меню: Айзен — сакура, Канеки — звёздочки, остальные без анимации */
@@ -125,43 +110,6 @@
     ] },
   ];
 
-  /* ---------- Администрация по серверам (вкладка «Администрация») ----------
-     Заполняется так: groups: [{ title: 'Куратор', people: [['Ник_Фамилия', 'Короткое', 'Должность'], ...] }]
-     title группы — это должность; цвет группы берётся по ней, а если у человека должность
-     записана нестандартно, он окрашивается цветом своей группы. */
-  const ADMIN_SERVERS = [
-    { id: '501', title: 'Центральный', groups: [] },
-    { id: '502', title: 'Южный', groups: [] },
-    { id: '503', title: 'Северный', groups: [] },
-    { id: '504', title: 'Восточный', groups: [] },
-    { id: '505', title: 'Западный', groups: [] },
-    { id: '506', title: 'Приморский', groups: [] },
-    { id: '507', title: 'Федеральный', groups: [] },
-    { id: '601', title: 'Москва', groups: [] },
-    { id: '602', title: 'Санкт-Петербург', groups: [] },
-  ];
-  const ADMIN_FORUM_POSTS = [
-    { id: '501', postId: '1144', url: 'https://forum.rodina-rp.com/threads/1144/' },
-    { id: '502', postId: '232756', url: 'https://forum.rodina-rp.com/threads/1144/post-232756' },
-    { id: '503', postId: '327643', url: 'https://forum.rodina-rp.com/threads/1144/post-327643' },
-    { id: '504', postId: '525255', url: 'https://forum.rodina-rp.com/threads/1144/post-525255' },
-    { id: '505', postId: '3059312', url: 'https://forum.rodina-rp.com/threads/1144/post-3059312' },
-    { id: '506', postId: '4065528', url: 'https://forum.rodina-rp.com/threads/1144/post-4065528' },
-    { id: '507', postId: '4495532', url: 'https://forum.rodina-rp.com/threads/1144/post-4495532' },
-    { id: '601', postId: '5652704', url: 'https://forum.rodina-rp.com/threads/1144/post-5652704' },
-    { id: '602', postId: '6319999', url: 'https://forum.rodina-rp.com/threads/1144/post-6319999' },
-  ];
-  // Цвета должностей в списке администрации
-  const POS_COL = {
-    'главный администратор': '#228B22', 'га': '#228B22',
-    'заместитель га': '#7CFC00', 'зам. га': '#7CFC00', 'зга': '#7CFC00',
-    'куратор': '#8A2BE2',
-    'администратор': '#4169E1',
-    'мл. администратор': '#FFD700', 'мл.администратор': '#FFD700', 'младший администратор': '#FFD700',
-    'хелпер': '#87CEFA',
-  };
-  const posColor = p => POS_COL[String(p || '').toLowerCase().replace(/\s+/g, ' ').trim()] || '';
-
   /* ---------- Списки ---------- */
   const TIERS = [
     { d: 0, c: '#6b7280', id: 'dim', name: 'огонёк ещё не набран' },
@@ -182,7 +130,7 @@
     'Администратор': ['#4169E1', '#6495ED'],
     'Пользователь': ['#9ca3af', '#6b7280'],
   };
-  const filtersFor = role => ['probiv', 'virt', 'bans'];
+  const filtersFor = role => ['probiv', 'virt'];
   const LIMITS = [100, 500, 1000];
   const PER_OPTIONS = [100, 200, 500, 1000];
   const SERVERS = [
@@ -225,8 +173,8 @@
     ['auto', 'Продажа авто'], ['biz', 'Продажа бизнеса'], ['acc', 'Продажа аксессуара'],
     ['trans', 'Перевод'], ['lvl', 'Уровень игрока'],
   ];
-  const MSG_ID = { probiv: '#cl-msg-p', mech: '#cl-msg-m', virt: '#cl-msg-v', bans: '#cl-msg-b' };
-  const KIND_TITLE = { virt: 'Вирты', probiv: 'Пробив', mech: 'Махинации', bans: 'Баны' };
+  const MSG_ID = { probiv: '#cl-msg-p', mech: '#cl-msg-m', virt: '#cl-msg-v' };
+  const KIND_TITLE = { virt: 'Вирты', probiv: 'Пробив', mech: 'Махинации' };
   const BRANDS = ['Tesla', 'Ferrari', 'Porsche', 'Mitsubishi', 'BMW', 'Mercedes', 'Lada', 'Kia', 'Toyota', 'Nissan',
     'Mazda', 'Hyundai', 'Audi', 'IVECO', 'ВАЗ', 'ГАЗ', 'УАЗ', 'Ford', 'Honda', 'Volkswagen', 'Skoda', 'Lexus',
     'Chevrolet', 'Jeep', 'Subaru', 'Renault', 'Peugeot', 'Opel', 'Volvo', 'Land Rover', 'Jaguar', 'Mini'];
@@ -244,25 +192,17 @@
   /* ---------- История версий ---------- */
   const CHANGELOG = [
     { version: '5.8.0', date: '11.12.2026', global: true, items: [
-      { type: 'Исправлено', text: 'Администрация загружается раздельно по девяти серверным постам форума' },
       { type: 'Удалено', text: 'Махинатор убран из меню поиска и логирования' },
-      { type: 'Добавлено', text: 'Поиск банов за выбранную дату с отметкой и подсказкой по бану' },
       { type: 'Добавлено', text: 'Аватар профиля используется как кнопка запуска; без аватара показывается первая буква ника' },
       { type: 'Добавлено', text: 'Быстрые переключатели скрытия IP, денег и даты рядом с кнопкой применения' },
       { type: 'Добавлено', text: 'Поиск общих IP у аккаунтов и примерное расстояние между геолокациями IP' },
       { type: 'Изменено', text: 'Упрощены переходы и внешний вид интерфейса; кнопки остановки выровнены по центру' },
     ] },
     { version: '5.7.0', date: '01.11.2026', global: true, items: [
-      { type: 'Добавлено', text: 'Администрация разделена по серверам: 9 раскрывающихся списков, список по центру' },
-      { type: 'Добавлено', text: 'Сердечко рядом с ником администратора с женским ником' },
-      { type: 'Изменено', text: 'В списке администрации цветом выделена должность, а не ник' },
-      { type: 'Изменено', text: 'Цвета должностей: ГА, зам. ГА, куратор, администратор, мл. администратор, хелпер; нестандартная должность берёт цвет своей группы' },
-      { type: 'Изменено', text: 'Вкладка «Администрация» перемещена под «Главная»' },
       { type: 'Изменено', text: 'Персонаж на кнопке запуска больше не качается вверх-вниз' },
       { type: 'Исправлено', text: 'Ошибка запуска: лишняя переменная в конце скрипта прерывала инициализацию' },
     ] },
     { version: '5.6.0', date: '15.10.2026', global: true, items: [
-      { type: 'Добавлено', text: 'Вкладка «Администрация» со списком по уровням и кнопкой обновления' },
       { type: 'Изменено', text: 'Админы подсвечиваются в результатах красным' },
       { type: 'Изменено', text: 'Деньги: получено зелёным, потрачено красным; марка и модель машины жёлтым' },
       { type: 'Изменено', text: 'ID скина и машины окрашены одинаково, без подсветки обычных цифр' },
@@ -271,7 +211,7 @@
       { type: 'Изменено', text: 'Махинатор по ключевым словам ищет похожие слова во всей строке' },
       { type: 'Исправлено', text: 'Проверка продолжается после ошибок сайта: ждёт 5 минут и продолжает' },
       { type: 'Изменено', text: 'Скрипт без обновления 24 часов перестаёт работать' },
-      { type: 'Изменено', text: 'Фразы персонажа и цитаты каждые 2 минуты' },
+      { type: 'Изменено', text: 'Фразы персонажа каждые 2 минуты' },
     ] },
     { version: '5.5.0', date: '14.10.2026', items: [
       { type: 'Изменено', text: 'Фон меню блокирует цвета менюшки; стоковый вид' },
@@ -288,7 +228,7 @@
     autoUpd: 'cl_auto_upd', autoTried: 'cl_auto_tried', lastSeen: 'cl_last_seen',
     perReq: 'cl_per_req', cd: 'cl_cd', cdVer: 'cl_cd_ver',
     saveLogs: 'cl_save_logs', saveFile: 'cl_save_file', allowDl: 'cl_allow_dl',
-    fx: 'cl_fx', jobs: 'cl_jobs', mechF: 'cl_mech_f', adminCache: 'cl_admin_cache', adminServers: 'cl_admin_servers',
+    fx: 'cl_fx', jobs: 'cl_jobs', mechF: 'cl_mech_f',
     posVer: 'cl_pos_ver', ownerInit: 'cl_owner_init', roleFix: 'cl_role_fix',
     char: 'cl_char', charTheme: 'cl_char_theme', btnScale: 'cl_btn_scale', warnOff: 'cl_warn_off',
   };
@@ -302,7 +242,7 @@
     perReq: 1000, cd: CD_DEF, cdVer: 0,
     saveLogs: false, saveFile: false, allowDl: false,
     fx: { type: 'snow', count: 10, speed: 10, color: 'auto', size: 100 },
-    jobs: [], adminCache: null, adminServers: {},
+    jobs: [],
     mechF: { brand: '', accName: '', type: '', auto: [0, 0], biz: [0, 0], acc: [0, 0], trans: [0, 0], lvl: [0, 0] },
     posVer: 0, ownerInit: 0, roleFix: 0, char: 'makima', charTheme: true, btnScale: 1, warnOff: false,
   };
@@ -334,7 +274,6 @@
   @keyframes clCometRun{0%{transform:translate3d(0,-60px,0);opacity:0}4%{opacity:1}24%{opacity:0;transform:translate3d(0,320px,0)}100%{opacity:0;transform:translate3d(0,320px,0)}}
   @keyframes clTwinkle{0%,88%,100%{opacity:.35;transform:scale(1)}92%{opacity:1;transform:scale(1.8)}96%{opacity:.6;transform:scale(1.2)}}
   @keyframes clPop{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
-  @keyframes clQuote{0%{opacity:0;transform:translateY(6px)}10%,90%{opacity:1;transform:none}100%{opacity:0}}
 
   #cl-btn{position:fixed;top:120px;right:24px;cursor:pointer;user-select:none;touch-action:none}
   #cl-btn img{display:block;width:auto;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6));
@@ -671,11 +610,6 @@
   .ev-sum{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;font-weight:800;color:var(--cl-head)}
   .ev-sum small{color:var(--cl-muted);font-weight:700;font-size:13px}
   .ev-body{padding:4px 16px 12px;color:var(--cl-text);font-size:14px;line-height:1.7}
-  .adm-center{text-align:center;padding-top:2px}
-  .adm-gt{margin:12px 0 4px;font-weight:800;font-size:13px;letter-spacing:.4px;text-transform:uppercase}
-  .adm-p{padding:3px 0;font-size:14px;color:var(--cl-text)}
-  .adm-n{font-weight:800;color:var(--cl-head)}
-  .adm-p b{font-weight:800}
 
   #cl-win{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.97);width:min(1000px,94vw);height:min(640px,86vh);
     display:flex;flex-direction:column;overflow:hidden;color:var(--cl-text);border-radius:18px;background:var(--cl-panel-fill);
@@ -739,11 +673,6 @@
     border-radius:9px;background:#15131d;color:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 26px rgba(0,0,0,.3);
     font:600 12px/1.5 'Segoe UI',sans-serif;transition:opacity .18s ease,transform .18s ease,visibility 0s .18s}
   .cl-simwrap:hover .cl-simtip{opacity:1;visibility:visible;transform:translateY(-50%);transition-delay:0s}
-  .ban-row{margin:8px 18px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--cl-accent) 20%,transparent);border-radius:11px;background:var(--cl-field-bg)}
-  .ban-head{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--cl-head)}
-  .ban-head small{margin-left:auto;color:var(--cl-muted);font-size:12px;font-weight:700}
-  .ban-mark{display:inline-flex;align-items:center;justify-content:center;cursor:help;font-size:16px}
-  .ban-detail{margin-top:5px;color:var(--cl-muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
   .cl-ip-distance-panel{margin:10px 18px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--cl-accent) 30%,transparent);border-radius:12px;background:var(--cl-field-bg)}
   .cl-ip-distance-panel b{color:var(--cl-head)}
   .cl-ip-distance-panel p{margin:5px 0;color:var(--cl-muted);font-size:13px}
@@ -757,7 +686,6 @@
     gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
     search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
     logs: '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>',
-    users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c3 0 5 1.6 5 4.5"/></svg>',
     chat: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
     info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>',
     dollar: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2A2.5 2.5 0 0 1 9.5 15M12 6v1.5M12 16.5V18"/></svg>',
@@ -844,7 +772,6 @@
     return f[2];
   };
   // Женский ник: имя (часть до первого «_», «.» или «-») оканчивается на а/я/ia/ya
-  const isFemale = nick => /(?:а|я|ia|ya|a)$/i.test(String(nick).split(/[_.\-]/)[0]);
   const inRange = (amt, r) => (!r[0] || amt >= r[0]) && (!r[1] || amt <= r[1]);
   const numIn = sel => { const v = q(sel).value.trim(); return v ? Number(v.replace(/[ ,]/g, '')) || 0 : 0; };
   const charById = id => CHARS.find(c => c.id === id) || CHARS[0];
@@ -923,18 +850,10 @@
   /* =========================================================
      АДМИНИСТРАЦИЯ: подсветка в результатах
      ========================================================= */
-  // Для подсветки в результатах берём встроенный список, списки по серверам и список с форума
-  function serverAdminGroups(server) {
-    const saved = cfg('adminServers') || {};
-    const groups = saved[server.id];
-    return Array.isArray(groups) && groups.length ? groups : server.groups;
-  }
+  // Для подсветки в результатах используется встроенный список администраторов
   function allAdmins() {
     const out = [];
     ADMIN_STAFF.forEach(g => g.people.forEach(p => out.push(p)));
-    ADMIN_SERVERS.forEach(server => serverAdminGroups(server).forEach(g => g.people.forEach(p => out.push(p))));
-    const old = cfg('adminCache');
-    if (old && old.length) old.forEach(g => g.people.forEach(p => out.push(p)));
     return out;
   }
   const W = 'A-Za-zА-Яа-яЁё0-9_';
@@ -1186,7 +1105,7 @@
   let panel, btn, bubble, sayTimer = null, pending = null, sleeping = false, doneBadge = false;
   let busy = false, curKind = 'probiv', pMode = 'nick', typeOpts = [];
   let shownJob = null, selSet = new Set(), fileLoading = false, tabToken = 0, logsKind = 'virt';
-  let flameUid = 0, quoteTimer = null, syncTimer = null;
+  let flameUid = 0, syncTimer = null;
   const isBusy = () => busy;
 
   const prop = (id, label, min, max, step, val, unit = '') =>
@@ -1431,15 +1350,6 @@
     btn.classList.remove('sleep');
     refreshBadge();
     bubble.classList.remove('show');
-  }
-  // Цитаты каждые 2 минуты, в любом состоянии
-  function startQuotes() {
-    clearInterval(quoteTimer);
-    quoteTimer = setInterval(() => {
-      if (!working() || sleeping) return;
-      const [t, a] = QUOTES[Math.floor(Math.random() * QUOTES.length)];
-      say(`«${t}»\n— ${a}`, 'ok', 9000);
-    }, QUOTE_MS);
   }
   // Смена уровня огонька: персонаж сообщает один раз
   function checkTierChange() {
@@ -2081,7 +1991,6 @@
     renderStatus();
     renderResumeBtns();
     renderLogs();
-    renderAdmin();
     applyAccess();
   }
   function showFilter(kind) {
@@ -2119,14 +2028,6 @@
     if (name === 'filters') showFilter(null);
     if (name === 'settings') showTech(null);
     if (name === 'logs') renderLogs();
-    if (name === 'admin') {
-      renderAdmin();
-      const saved = cfg('adminServers') || {};
-      if (!adminAutoTried && ADMIN_SERVERS.some(server => !Array.isArray(saved[server.id]) || !saved[server.id].length)) {
-        adminAutoTried = true;
-        reloadAdmins(false);
-      }
-    }
     if (name === 'home') renderHomeStars();
   }
   function activateTab(name, instant) {
@@ -2231,7 +2132,6 @@
         <div class="cl-main">
           <div class="cl-nav">
             <div class="cl-tab act" data-tab="home">${ICON.home}<span>Главная</span></div>
-            <div class="cl-tab" data-tab="admin">${ICON.users}<span>Администрация</span></div>
             <div class="cl-tab" data-tab="settings">${ICON.gear}<span>Настройки</span></div>
             <div class="cl-tab" data-tab="filters">${ICON.search}<span>Поиск</span></div>
             <div class="cl-tab" data-tab="logs">${ICON.logs}<span>Логирование</span></div>
@@ -2523,20 +2423,8 @@
               <div id="f-menu" class="f-view menu-center act">
                 <div class="fcards">
                   <div class="fcard" data-f="probiv"><div class="fico">${ICON.search}</div><b>Пробив</b></div>
-                  <div class="fcard" data-f="bans"><div class="fico">${ICON.doc}</div><b>Баны по дате</b></div>
                   <div class="fcard" data-f="virt"><div class="fico">${ICON.dollar}</div><b>Вирты</b></div>
                 </div>
-              </div>
-
-              <div id="f-bans" class="f-view">
-                <div class="cl-top"><button class="cl-btnp small sec" data-back>← Поиск</button><div class="cl-title-sm">Баны за выбранную дату</div></div>
-                <div class="cl-card" style="margin-top:12px">
-                  <label class="cl-lbl" for="cl-ban-date">Дата логов</label>
-                  <input class="cl-in" id="cl-ban-date" type="date" value="${dayKey(new Date())}">
-                  <div class="cl-hint2">Разбираются записи о выдаче и снятии банов за выбранный день. Знак ⛔ отмечает бан, который по найденным записям ещё действовал на конец дня.</div>
-                </div>
-                ${runRow('bans', 'cl-bans-go', 'Проверить баны')}
-                <div class="cl-msg" id="cl-msg-b"></div>
               </div>
 
               <div id="f-probiv" class="f-view">
@@ -2630,18 +2518,8 @@
               <div class="cl-tsub">
                 <div class="cl-subtab act" data-lkind="virt">Вирты</div>
                 <div class="cl-subtab" data-lkind="probiv">Пробив</div>
-                <div class="cl-subtab" data-lkind="bans">Баны</div>
               </div>
               <div id="cl-logs"></div>
-            </div>
-
-            <div class="cl-pane" data-pane="admin">
-              <div class="cl-top">
-                <div class="cl-title-sm">Администрация</div>
-                <button class="cl-btnp small sec" id="cl-adm-reload" title="Загрузить девять серверных списков с форума" style="margin-left:auto">⟳ Обновить список</button>
-              </div>
-              <div class="cl-msg" id="cl-adm-msg"></div>
-              <div id="cl-admlist"></div>
             </div>
 
             <div class="cl-pane cl-offer" data-pane="offer">
@@ -2870,7 +2748,6 @@
     q('#cl-p-go').onclick = startProbiv;
     q('#cl-m-go').onclick = startMech;
     q('#cl-v-go').onclick = startVirt;
-    q('#cl-bans-go').onclick = startBans;
     q('#cl-ip-distance').onclick = compareIpDistances;
     q('#cl-mf-open').onclick = () => { renderMechFilters(); showFilter('mechf'); };
     q('#cl-mf-back').onclick = () => showFilter('mech');
@@ -2929,9 +2806,6 @@
         renderResumeBtns();
       }
     });
-
-    /* Администрация: перезагрузка списка с форума */
-    q('#cl-adm-reload').onclick = () => reloadAdmins(true);
 
     /* Профиль */
     q('#cl-goacc').onclick = openAccount;
@@ -3159,7 +3033,6 @@
     let body;
     if (job.kind === 'probiv') body = renderProbivHtml(job);
     else if (job.kind === 'mech') body = renderMechHtml(job) || '<div class="info">Подозрительных действий не найдено</div>';
-    else if (job.kind === 'bans') body = renderBansHtml(job);
     else body = renderVirtHtml(job);
     showWin(title, found + note + body, job);
   }
@@ -3249,182 +3122,10 @@
       `${rowText(o.a)}<span class="${o.sign === '+' ? 'plus' : 'minus'}">${o.sign === '+' ? '+' : '−'}${fmtPlain(o.amt)}</span>`, o.i)).join('');
     return sum + `<div class="sec">Операции с деньгами<i>${ops.length}</i></div>` + (list || '<div class="info">Операций с деньгами за период не найдено</div>');
   }
-  function renderBansHtml(job) {
-    const events = [...job.rows].sort((a, b) => String(a.t).localeCompare(String(b.t)));
-    const issued = events.filter(event => event.event === 'ban');
-    const lifted = events.filter(event => event.event === 'unban');
-    if (!issued.length) return '<div class="info">Записи о выдаче банов за выбранную дату не найдены</div>';
-    const endOfDay = parseDT(job.to);
-    const asOf = endOfDay ? endOfDay.getTime() : Date.now();
-    const sameBan = (ban, unban) => {
-      const sameNick = ban.nick !== '?' && unban.nick !== '?' && ban.nick.toLowerCase() === unban.nick.toLowerCase();
-      const sameIp = (ban.ips || []).some(ip => (unban.ips || []).includes(ip));
-      return sameNick || sameIp;
-    };
-    const rows = issued.map(ban => {
-      const canceled = lifted.find(unban => unban.t >= ban.t && sameBan(ban, unban));
-      const termActive = ban.permanent ? true : (ban.expiresAt === null ? null : ban.expiresAt > asOf);
-      const active = !canceled && termActive === true;
-      const status = canceled ? `Снят ${canceled.t}` : termActive === false ? 'Срок истёк' : termActive === null ? 'Срок не распознан — проверь вручную' : 'Активен на конец даты';
-      const tooltip = `Ник: ${ban.nick}\nДата: ${ban.t}\nКто забанил: ${ban.admin}\nСтатус: ${status}`;
-      const mark = active ? `<span class="ban-mark" title="${esc(tooltip)}">⛔</span>` : '';
-      const term = ban.permanent ? 'Навсегда' : ban.expiresAt ? `До ${dateTimeRu(ban.expiresAt)}` : 'Срок не определён';
-      return `<div class="ban-row"><div class="ban-head"><span>${esc(ban.nick)}</span>${mark}<small>${esc(status)}</small></div>
-        <div class="ban-detail">Дата: ${esc(ban.t)} · Выдал: ${esc(ban.admin)} · ${esc(term)}</div>
-        <div class="ban-detail">${hl(ban.a)}</div></div>`;
-    }).join('');
-    return `<div class="note">Показаны баны, выданные в выбранный день. Статус оценивается по сроку и событиям снятия бана, найденным в этом же периоде. Баны, выданные раньше выбранной даты, в этот список не входят.</div>${rows}`;
-  }
-
   function downloadShown() {
     if (!shownJob) return;
     const status = shownJob.done ? 'готово' : 'остановлено';
     saveText(`CustomLogs_${shownJob.kind}_${fileDate(shownJob.created)}.txt`, jobTxt(shownJob, status));
-  }
-
-  /* =========================================================
-     АДМИНИСТРАЦИЯ: списки по серверам
-     ========================================================= */
-  // Одна строка: ник (+ сердечко для женского ника) [короткое имя] — должность цветом
-  function admLine(p, groupColor) {
-    const col = posColor(p[2]) || groupColor;
-    return `<div class="adm-p"><span class="adm-n">${esc(p[0])}${isFemale(p[0]) ? ' ❤️' : ''}</span> [${esc(p[1])}] — <b style="color:${col}">${esc(p[2])}</b></div>`;
-  }
-  function admGroups(groups) {
-    if (!groups.length) return '<div class="info">Список пока пуст</div>';
-    return groups.map(g => {
-      const gc = posColor(g.title) || '#9ca3af';
-      return `<div class="adm-gt" style="color:${gc}">${esc(g.title)}</div>` + g.people.map(p => admLine(p, gc)).join('');
-    }).join('');
-  }
-  function renderAdmin() {
-    const box = q('#cl-admlist');
-    if (!box) return;
-    const open = new Set(qa('details[open]', box).map(d => d.dataset.id));
-    const cnt = groups => groups.reduce((n, g) => n + (g.people || []).length, 0);
-    const data = ADMIN_SERVERS.map(server => ({ ...server, loadedGroups: serverAdminGroups(server) }));
-    const total = data.reduce((n, server) => n + cnt(server.loadedGroups), 0);
-    const block = (id, title, groups) => `
-      <details class="ver" data-id="${id}"${open.has(id) ? ' open' : ''}>
-        <summary><span>${esc(title)}</span><small>${cnt(groups)}</small></summary>
-        <div class="ver-body adm-center">${admGroups(groups)}</div>
-      </details>`;
-    box.innerHTML = `<div class="cl-cap" style="text-align:center">Общее количество администраторов — ${total} чел.</div>` +
-      data.map(server => block(server.id, server.title, server.loadedGroups)).join('');
-  }
-
-  function parseAdminGroups(html, postId) {
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const selectors = postId === '1144' ? [] : [
-      `#js-post-${postId} .bbWrapper`, `#post-${postId} .bbWrapper`,
-      `[data-content="post-${postId}"] .bbWrapper`, `[data-lb-id="post-${postId}"] .bbWrapper`,
-      `#js-post-${postId}`, `#post-${postId}`,
-    ];
-    let body = null;
-    for (const selector of selectors) { body = doc.querySelector(selector); if (body) break; }
-    if (!body) {
-      const posts = [...doc.querySelectorAll('.message--post, article[id*="post-"]')];
-      const target = posts.find(el => (el.id || '').includes(postId));
-      body = target ? (target.querySelector('.bbWrapper') || target) : null;
-    }
-    if (!body && postId === '1144') body = doc.querySelector('.message--post .bbWrapper') || doc.querySelector('.bbWrapper');
-    if (!body) return [];
-
-    const found = [];
-    const add = (nick, short, position) => {
-      nick = String(nick || '').trim();
-      short = String(short || '').trim();
-      position = String(position || '').replace(/\s+/g, ' ').trim();
-      if (!/^[A-Za-z][A-Za-z0-9_.-]{2,}$/.test(nick) || !position || position.length > 140) return;
-      if (!short) short = nick.split(/[_.-]/)[0];
-      if (found.some(x => x[0].toLowerCase() === nick.toLowerCase())) return;
-      found.push([nick, short, position]);
-    };
-    body.querySelectorAll('tr').forEach(tr => {
-      const cells = [...tr.querySelectorAll('th,td')].map(c => (c.innerText || c.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
-      if (cells.length >= 3) add(cells[0], cells[1], cells.slice(2).join(' — '));
-      else if (cells.length === 2) {
-        const m = cells[0].match(/^([A-Za-z][A-Za-z0-9_.-]{2,})\s*\[([^\]]{1,30})\]$/);
-        if (m) add(m[1], m[2], cells[1]);
-        else if (/^[A-Za-z][A-Za-z0-9_.-]{2,}$/.test(cells[0]) && /админ|куратор|хелпер|следящ|помощник|руковод|модератор|га|event|гс\b|згс/i.test(cells[1])) add(cells[0], '', cells[1]);
-      }
-    });
-    const text = (body.innerText || body.textContent || '').replace(/\u00a0/g, ' ').replace(/\r/g, '\n');
-    const patterns = [
-      /([A-Za-z][A-Za-z0-9_.-]{2,})\s*\[\s*([^\]\n]{1,30})\s*\]\s*(?:[—–-]|:)\s*([^\n\r]{2,140})/g,
-      /([A-Za-z][A-Za-z0-9_.-]{2,})\s*[—–-]\s*([^\n\r]{2,60})\s*[—–-]\s*([^\n\r]{2,100})/g,
-      /^[\s•·*\-]*([A-Za-z][A-Za-z0-9_.-]{2,})\s*[—–:：]\s*([^\n\r]{2,140})$/gm,
-    ];
-    patterns.forEach((re, index) => {
-      let m;
-      while ((m = re.exec(text))) {
-        if (index === 0) add(m[1], m[2], m[3]);
-        else if (index === 1) add(m[1], '', `${m[2]} — ${m[3]}`);
-        else if (/админ|куратор|хелпер|следящ|помощник|руковод|модератор|га|event|гс\b|згс/i.test(m[2])) add(m[1], '', m[2]);
-      }
-    });
-    if (!found.length) {
-      body.querySelectorAll('li,p').forEach(el => {
-        const line = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
-        const m = line.match(/^([A-Za-z][A-Za-z0-9_.-]{2,})\s*\[([^\]]{1,30})\]\s*(?:[—–-]|:)\s*(.{2,140})$/);
-        if (m) add(m[1], m[2], m[3]);
-      });
-    }
-    if (!found.length) return [];
-    const grouped = new Map();
-    found.forEach(person => {
-      const title = person[2];
-      const key = title.toLocaleLowerCase('ru');
-      if (!grouped.has(key)) grouped.set(key, { title, people: [] });
-      grouped.get(key).people.push(person);
-    });
-    return [...grouped.values()];
-  }
-
-  let adminLoadPromise = null;
-  let adminAutoTried = false;
-  async function reloadAdmins(manual = true) {
-    if (adminLoadPromise) return adminLoadPromise;
-    const msg = q('#cl-adm-msg');
-    if (msg) msg.textContent = 'Загружаю списки по серверам…';
-    adminLoadPromise = (async () => {
-      const loaded = {};
-      const errors = [];
-      for (const source of ADMIN_FORUM_POSTS) {
-        try {
-          const html = await fetchPage2(source.url);
-          const groups = parseAdminGroups(html, source.postId);
-          if (groups.length) loaded[source.id] = groups;
-          else errors.push(ADMIN_SERVERS.find(x => x.id === source.id)?.title || source.id);
-        } catch (error) {
-          errors.push(`${source.id}: ${error.message}`);
-        }
-        await new Promise(resolve => setTimeout(resolve, 220));
-      }
-      const count = Object.keys(loaded).length;
-      if (count) {
-        setCfg('adminServers', { ...(cfg('adminServers') || {}), ...loaded });
-        resetHl();
-        renderAdmin();
-      }
-      if (msg) {
-        if (!count) msg.textContent = 'Форум не отдал содержимое постов. Проверь доступ к форуму и попробуй обновить список ещё раз.';
-        else msg.textContent = `Обновлено серверов: ${count}/9.${errors.length ? ' Не удалось прочитать: ' + errors.join(', ') : ' Все списки загружены.'}`;
-      }
-      return count;
-    })();
-    try { return await adminLoadPromise; }
-    finally { adminLoadPromise = null; }
-  }
-  function fetchPage2(url) {
-    return new Promise((resolve, reject) => {
-      GM_xmlhttpRequest({
-        method: 'GET', url, nocache: true, timeout: 25000, anonymous: false, withCredentials: true,
-        onload: response => response.status === 200 ? resolve(response.responseText) : reject(new Error('HTTP ' + response.status)),
-        onerror: () => reject(new Error('нет связи с форумом')),
-        ontimeout: () => reject(new Error('время ожидания форума истекло')),
-      });
-    });
   }
 
   /* =========================================================
@@ -3570,49 +3271,9 @@
     if (SALE_RE.test(a) && ACC_RE.test(a) && inRange(amt, f.acc)) out.push({ ...base, cat: 'acc' });
     return out;
   }
-  function banLogMatch(P, r) {
-    const action = String(r.action || r.full || '');
-    const lower = action.toLowerCase();
-    const isUnban = /(разбан|снял[а]?\s+(?:бан|блокиров)|аннулировал[а]?\s+бан|разблокировал[а]?)/i.test(action);
-    const isBan = /(забан|бан(?:\s|:|$)|блокиров|blocked)/i.test(action);
-    if (!isUnban && !isBan) return [];
-
-    let nick = '';
-    const targets = [
-      /(?:игрок(?:а|у)?|аккаунт(?:а|у)?)\s*[:#]?\s*([A-Za-z][\w.-]{2,})/i,
-      /(?:ник(?:нейм)?\s*[:=])\s*([A-Za-z][\w.-]{2,})/i,
-      /([A-Za-z][\w.-]{2,})\s+(?:был[а]?\s+)?забанен[а]?/i,
-      /(?:забанил[а]?|выдал[а]?\s+бан)\s+(?:игрока\s+)?([A-Za-z][\w.-]{2,})/i,
-    ];
-    for (const pattern of targets) { const found = action.match(pattern); if (found) { nick = found[1]; break; } }
-
-    let admin = '';
-    const adminMatch = action.match(/(?:администратор(?:ом)?|админ(?:ом)?)\s*[:#]?\s*([A-Za-z][\w.-]{2,})/i)
-      || action.match(/^([A-Za-z][\w.-]{2,})\s+(?:забанил[а]?|выдал[а]?\s+бан|снял[а]?\s+бан)/i);
-    if (adminMatch) admin = adminMatch[1];
-
-    const ips = [...new Set([...(action.match(IP_RE) || []), ...(String(r.full || '').match(IP_RE) || [])])];
-    const durationMatch = lower.match(/на\s+(\d+)\s*(секунд(?:ы)?|сек\.?|минут(?:ы)?|мин\.?|час(?:а|ов)?|день|дня|дней|дн\.?|сут(?:ки|ок)?|недел(?:ю|и|ь)|месяц(?:а|ев)?|год(?:а|ов)?|[smhdwy])/i);
-    let durationMs = null;
-    if (durationMatch) {
-      const unit = durationMatch[2];
-      const factor = /^(?:s|сек)/i.test(unit) ? 1000 : /^(?:m|мин)/i.test(unit) ? 60000 : /^(?:h|час)/i.test(unit) ? 3600000 :
-        /^(?:d|дн|день|дня|дней|сут)/i.test(unit) ? DAY_MS : /^(?:недел)/i.test(unit) ? 7 * DAY_MS : /^(?:месяц)/i.test(unit) ? 30 * DAY_MS : /^(?:y|год)/i.test(unit) ? 365 * DAY_MS : null;
-      if (factor) durationMs = Number(durationMatch[1]) * factor;
-    }
-    const permanent = /(навсегда|перманент|бессрочн)/i.test(action);
-    const untilMatch = action.match(/(?:до|по)\s+(\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2}(?::\d{2})?)?)/i);
-    const until = untilMatch ? parseDT(untilMatch[1].length === 10 ? untilMatch[1] + ' 23:59:59' : untilMatch[1]) : null;
-    const issued = parseDT(r.time || '');
-    return [{
-      t: r.time, a: action, event: isUnban ? 'unban' : 'ban', nick: nick || '?', admin: admin || '?', ips,
-      permanent, durationMs, expiresAt: until ? until.getTime() : (durationMs && issued && !isUnban ? issued.getTime() + durationMs : null),
-    }];
-  }
   function matchRow(job, r) {
     if (job.kind === 'probiv') return probivMatch(job.params, r);
     if (job.kind === 'mech') return mechClassify(r, job.params);
-    if (job.kind === 'bans') return banLogMatch(job.params, r);
     return virtMatch(job.params, r);
   }
 
@@ -3702,7 +3363,6 @@
   function rowLine(kind, r) {
     if (kind === 'probiv') return `${r.t} | ${r.a}`;
     if (kind === 'mech') return `[${r.cat}] ${r.t} | ${r.who} | ${r.a}`;
-    if (kind === 'bans') return `[${r.event}] ${r.t} | ${r.nick || '?'} | ${r.admin || '?'} | ${r.a}`;
     return `${r.sign}${r.amt} | ${r.t} | ${r.a}`;
   }
   function saveText(name, text) {
@@ -3894,18 +3554,6 @@
     if (!dateOk('virt', from, to)) return;
     runJob(makeJob('virt', nick, { nick }, from, to));
   }
-  function startBans() {
-    if (!gateOk('bans') || isBusy()) return;
-    const value = q('#cl-ban-date').value;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return msgFor('bans', 'Выбери дату');
-    const parts = value.split('-').map(Number);
-    const start = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0);
-    if (isNaN(start.getTime()) || dayKey(start) !== value) return msgFor('bans', 'Некорректная дата');
-    const end = new Date(start.getTime()); end.setDate(end.getDate() + 1);
-    const from = fmtSite(start), to = fmtSite(new Date(end.getTime() - 1000));
-    if (!dateOk('bans', from, to)) return;
-    runJob(makeJob('bans', `Баны за ${value}`, { date: value }, from, to));
-  }
   function saveMechFilters() {
     const mf = {
       brand: q('#cl-f-brand').value.trim(),
@@ -3956,7 +3604,6 @@
   refreshUpdate();
   setTimeout(showUpdatePopupIfNeeded, 1500);
   setInterval(spawnComet, 20000);
-  startQuotes();
   migrateAccounts().then(() => {
     touchSeen();
     syncSettingsUI();
