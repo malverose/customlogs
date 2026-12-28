@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         CustomLogs — Rodina RP
+// @name         CustomLogs - Rodina RP
 // @namespace    customlogs.rodina
-// @version      6.0.5
-// @description  CustomLogs — релизная версия: поиск, логи, профиль и инструменты Rodina RP
+// @version      6.2.0
+// @description  CustomLogs - релизная версия: поиск, логи, профиль и инструменты Rodina RP
 // @match        https://rodina.logsparser.info/*
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -25,8 +25,8 @@
   /* =========================================================
      НАСТРОЙКИ
      ========================================================= */
-  const VERSION = 'v6.0.5';
-  const VERSION_NUM = '6.0.5';
+  const VERSION = 'v6.2.0';
+  const VERSION_NUM = '6.2.0';
   const UPDATE_URL = 'https://raw.githubusercontent.com/customkaa/customlogs/main/customlogs.user.js';
   const FORUM_URL = 'https://forum.rodina-rp.com/threads/1144/post-6319999';
   const OWNER_NICK = 'custom';
@@ -50,11 +50,11 @@
     const WAIT_MS = 5 * 60 * 1000;               // ошибка сайта (409/429/503): ждём 5 минут
   const MAX_WAITS = 6;
 
-  const WARN_TEXT = 'Скрипт — неофициальное дополнение к сайту логов. Автор скрипта не несёт ответственности за последствия его использования. Не злоупотребляй массовыми запросами, соблюдай правила сервера и не передавай свой аккаунт посторонним.';
+  const WARN_TEXT = 'Скрипт - неофициальное дополнение к сайту логов. Автор скрипта не несёт ответственности за последствия его использования. Не злоупотребляй массовыми запросами, соблюдай правила сервера и не передавай свой аккаунт посторонним.';
   const WELCOME_TXT = '';
 
   /* ---------- Персонажи ----------
-     fx — анимация меню: Айзен — сакура, Канеки — звёздочки, остальные без анимации */
+     fx - анимация меню: Айзен - сакура, Канеки - звёздочки, остальные без анимации */
   const CHARS = [
     { id: 'makima', name: 'Макима', short: 'Макима', img: 'https://i.imgur.com/TOxkAtu.png', bg: '#7f1d1d',
       theme: { accent: '#7f1d1d', panel: '#000000', hover: '#7f1d1d' }, fx: 'off' },
@@ -68,7 +68,7 @@
 
   /* ---------- Администрация по серверам (автоподсветка выбранного сервера) ----------
      Заполняется так: groups: [{ title: 'Куратор', people: [['Ник_Фамилия', 'Короткое', 'Должность'], ...] }]
-     title группы — это должность; цвет группы берётся по ней, а если у человека должность
+     title группы - это должность; цвет группы берётся по ней, а если у человека должность
      записана нестандартно, он окрашивается цветом своей группы. */
   const ADMIN_SERVERS = [
     { id: '501', title: 'Центральный', groups: [] },
@@ -92,6 +92,7 @@
     { id: '507', postId: '4495532', url: 'https://forum.rodina-rp.com/threads/1144/post-4495532' },
     { id: '601', postId: '5652704', url: 'https://forum.rodina-rp.com/threads/1144/post-5652704' },
     { id: '602', postId: '6319999', url: 'https://forum.rodina-rp.com/threads/1144/post-6319999' },
+    { id: '603', postId: 'first', url: 'https://forum.rodina-rp.com/threads/1395033/' },
   ];
   // Цвета должностей в списке администрации
   const POS_COL = {
@@ -181,7 +182,7 @@
     ['trans', 'Перевод'], ['lvl', 'Уровень игрока'],
   ];
   const MSG_ID = { probiv: '#cl-msg-p', mech: '#cl-msg-m', virt: '#cl-msg-v' };
-  const KIND_TITLE = { virt: 'Вирты', probiv: 'Пробив', mech: 'Махинации', accountBans: 'Баны аккаунтов' };
+  const KIND_TITLE = { virt: 'Вирты', probiv: 'Пробив', mech: 'Махинации', bans: 'Баны', accountBans: 'Баны аккаунтов' };
   const BRANDS = ['Tesla', 'Ferrari', 'Porsche', 'Mitsubishi', 'BMW', 'Mercedes', 'Lada', 'Kia', 'Toyota', 'Nissan',
     'Mazda', 'Hyundai', 'Audi', 'IVECO', 'ВАЗ', 'ГАЗ', 'УАЗ', 'Ford', 'Honda', 'Volkswagen', 'Skoda', 'Lexus',
     'Chevrolet', 'Jeep', 'Subaru', 'Renault', 'Peugeot', 'Opel', 'Volvo', 'Land Rover', 'Jaguar', 'Mini'];
@@ -202,6 +203,12 @@
 
   /* ---------- История версий ---------- */
   const CHANGELOG = [
+    { version: '6.2.0', date: '27.12.2026', items: [
+      { type: 'Добавлено', text: 'Баны: значок СТОП у забаненных, проверка за период, сохранение в «Логирование»' },
+      { type: 'Добавлено', text: 'Окно аккаунта у ника, расстояние между IP, подсветка админов прямо в логах' },
+      { type: 'Изменено', text: 'IP размываются, а не удаляются; в «Мусоре» тумблеры; новые уведомления и стоковый аватар' },
+      { type: 'Исправлено', text: 'Список админов по серверам (включая Северный и Екатеринбург), таймер, перетаскивание фото' },
+    ] },
     { version: '6.0.5', date: '26.12.2026', items: [
       { type: 'Исправлено', text: 'Гирлянды закреплены по краям страницы и выведены поверх интерфейса сайта' },
       { type: 'Исправлено', text: 'Кнопка запуска перемещается только при зажатом Alt; самопроизвольное движение отключено' },
@@ -284,9 +291,9 @@
     fx: { type: 'snow', count: 10, speed: 10, color: 'auto', size: 100 },
     jobs: [], adminCache: null, adminServers: {},
     mechF: { brand: '', accName: '', type: '', auto: [0, 0], biz: [0, 0], acc: [0, 0], trans: [0, 0], lvl: [0, 0] },
-    posVer: 0, ownerInit: 0, roleFix: 0, char: 'makima', charTheme: true, btnScale: 1, warnOff: false,
+    posVer: 0, ownerInit: 0, roleFix: 0, char: 'makima', charTheme: true, btnScale: 1.3, warnOff: false,
     workStart: 0, autoLogin: false,
-    garbage: { krya: true, greenhouse: true, banner: true, paypass: true, oldVersion: true, promo: true, shards: true, newbie: true, iyt: true, traffic: true, parking: true, priority: true },
+    garbage: { on: true, krya: true, greenhouse: true, banner: true, paypass: true, oldVersion: true, promo: true, shards: true, newbie: true, iyt: true, traffic: true, parking: true, priority: true },
     notify: { enabled: true, side: 'left', style: 'slide', duration: 5 },
   };
 
@@ -863,7 +870,7 @@
   #cl-ny-decor .cl-ny-snow{position:absolute;top:-24px;color:#fff;text-shadow:0 0 8px #fff;font-size:14px;opacity:.8;animation:clSnowFall linear infinite}
   #cl-ny-decor .cl-ny-garland{position:absolute;left:0;top:0;width:100%;height:34px;filter:drop-shadow(0 1px 5px rgba(255,255,255,.4))}
   @keyframes clSnowFall{to{transform:translate3d(20px,110vh,0) rotate(300deg)}}
-  @keyframes clGarlandGlow{0%,100%{opacity:.55}50%{opacity:1}}
+  @keyframes clGarlandGlow{0%,100%{opacity:.35}50%{opacity:1}}
   #cl-ny-decor .cl-ny-bulb{animation:clGarlandGlow 1.8s ease-in-out infinite}
   #cl-toast-stack[data-side=right]{left:auto;align-items:flex-end}
   #cl-toast-stack[data-side=left]{right:auto;align-items:flex-start}
@@ -887,6 +894,149 @@
   #cl-toast-stack[data-style=fade] .cl-toast{transform:none}
   #cl-toast-stack[data-style=book] .cl-toast{border-radius:4px 14px 14px 4px;transform:perspective(500px) rotateY(-12deg)}
   #cl-toast-stack[data-style=book] .cl-toast.show{transform:perspective(500px) rotateY(0)}
+
+  .ip.blur{filter:blur(5px)}
+  .cl-float,#cl-garbage-window{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
+  .cl-float.open{display:flex}
+  .cl-float .cl-line{padding:7px 9px;margin-top:6px;border-radius:8px;background:rgba(255,255,255,.06);font:500 12px/1.45 system-ui,sans-serif;word-break:break-word}
+  .cl-dates{display:flex;gap:8px;margin:12px 0}.cl-dates label{flex:1;font:700 12px system-ui}.cl-dates input{width:100%;box-sizing:border-box;color-scheme:dark}
+  .cl-wide{width:100%;padding:10px;border:0;border-radius:9px;background:#fff;color:#111!important;font-weight:800;cursor:pointer}
+  #cl-garbage-options .cl-tg{justify-content:space-between}
+  .cl-tg input{position:absolute;opacity:0;width:0;height:0}
+  .cl-tg i{flex:0 0 36px;height:20px;border-radius:20px;background:#3a3a44;position:relative;transition:background .25s}
+  .cl-tg i::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,1.4,.6,1)}
+  .cl-tg input:checked+i{background:#22c55e}.cl-tg input:checked+i::after{transform:translateX(16px)}
+  .cl-toast{transition:opacity .45s ease,transform .55s cubic-bezier(.2,.9,.25,1)!important}
+  #cl-toast-stack[data-side=left] .cl-toast:not(.show){transform:translateX(calc(-100% - 30px))}
+  #cl-toast-stack[data-side=right] .cl-toast:not(.show){transform:translateX(calc(100% + 30px))}
+  #cl-toast-stack[data-style=fade] .cl-toast:not(.show){transform:none}
+  #cl-toast-stack[data-style=book] .cl-toast{pointer-events:auto;max-width:44px;max-height:52px;overflow:hidden;white-space:nowrap;transform:none;transition:max-width .45s ease,max-height .45s ease,opacity .4s!important}
+  #cl-toast-stack[data-style=book] .cl-toast::before{content:'📖';font-size:18px;display:block}
+  #cl-toast-stack[data-style=book] .cl-toast:hover{max-width:360px;max-height:200px;white-space:normal}
+  .cl-toast span{display:block}
+  .cl-range{height:6px!important}
+  .cl-range::-webkit-slider-thumb{width:18px!important;height:18px!important;background:#fff!important;border:4px solid var(--cl-accent)!important}
+  .cl-range::-moz-range-thumb{width:12px;height:12px;background:#fff;border:4px solid var(--cl-accent)}
+  .cl-fit input[type=range],.cl-fit label:has(input[type=range]){display:none}
+  #cl-av-zone,#cl-bn-zone,#cl-profile-av-zone,#cl-profile-bn-zone{cursor:grab}
+  .cl-auth-window{width:min(360px,94vw);padding:20px 22px}
+  .cl-auth-window .cl-lbl{display:block;text-align:center}
+  .cl-auth-window .cl-in{text-align:center;text-align-last:center}
+  .cl-auth-actions{grid-template-columns:1fr;justify-items:stretch;text-align:center}
+  .cl-auth-window .cl-btnp.sec{background:#24242d!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important;justify-content:center}
+  .offer-card{text-align:center;max-width:340px;margin:0 auto}
+  [data-pane=update] .cl-card{border-radius:16px;text-align:center;background:transparent;border:1px solid rgba(127,127,127,.22)}
+  [data-pane=update] .cl-about-brand b{font-size:24px;letter-spacing:-.02em}
+  [data-pane=update] .cl-row{justify-content:center}
+  #cl-panel .cl-card{border-radius:14px}
+  #cl-work-timer{font-size:10px!important;padding:3px 7px!important}
+
+  /* снежный сугроб на шапке меню */
+  #cl-panel{overflow:visible}
+  #cl-panel>.cl-head{border-radius:19px 19px 0 0;padding-top:19px}
+  #cl-panel>.cl-head+*{border-radius:0 0 19px 19px;overflow:hidden}
+  #cl-panel .cl-head::before{left:6px;right:6px;top:-17px;height:40px;clip-path:none;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAwIDUyJyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSdub25lJz48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9J2cnIHgxPScwJyB5MT0nMCcgeDI9JzAnIHkyPScxJz48c3RvcCBvZmZzZXQ9JzAnIHN0b3AtY29sb3I9JyNmZmYnLz48c3RvcCBvZmZzZXQ9Jy41NScgc3RvcC1jb2xvcj0nI2YyZjhmZicvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1jb2xvcj0nI2E5YzZlNCcvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9J00wIDMwIEMxMCAxMiA0MCA4IDcwIDE3IEM5NSAyIDE1MCAwIDE4NSAxNSBDMjE1IDYgMjUwIDggMjc1IDE5IEMzMTAgMCAzNzUgMSA0MTAgMTcgQzQ0MCA5IDQ3MCA3IDUwMCAxOCBDNTM1IDEgNjAwIDMgNjMwIDE2IEM2NjAgNyA2OTUgNiA3MjUgMTkgQzc2MCAyIDgyMCAwIDg1NSAxNiBDODg1IDggOTIwIDYgOTQ1IDE4IEM5NjUgMTAgOTkwIDEyIDEwMDAgMjQgTDEwMDAgMzAgQzk4NSA0MCA5NjUgMzAgOTQ1IDMxIEM5MjUgMzIgOTE1IDQ2IDkwMCAzNCBDODcwIDI4IDg0MCA0MCA4MTUgMzMgQzc5MCAyNyA3NzAgMzAgNzU1IDQyIEM3NDAgNTAgNzMwIDMyIDcwMCAzMSBDNjYwIDI5IDY0MCA0MCA2MTAgMzMgQzU4MCAyNyA1NTAgMzEgNTM1IDQ0IEM1MjIgNTAgNTEyIDMzIDQ4NSAzMiBDNDUwIDMwIDQyMCA0MSAzOTAgMzMgQzM2MCAyNyAzMzUgMzAgMzIwIDQwIEMzMDUgNDcgMjk1IDMxIDI2NSAzMSBDMjMwIDI5IDIwNSA0MiAxNzUgMzMgQzE0NSAyNyAxMjAgMzAgMTA4IDQ1IEM5NSA1MSA4NSAzMiA2MCAzMSBDMzUgMzAgMjAgNDAgMCAzNCBaJyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTAgMzAgQzEwIDEyIDQwIDggNzAgMTcgQzk1IDIgMTUwIDAgMTg1IDE1IEMyMTUgNiAyNTAgOCAyNzUgMTkgQzMxMCAwIDM3NSAxIDQxMCAxNyBDNDQwIDkgNDcwIDcgNTAwIDE4IEM1MzUgMSA2MDAgMyA2MzAgMTYgQzY2MCA3IDY5NSA2IDcyNSAxOSBDNzYwIDIgODIwIDAgODU1IDE2IEM4ODUgOCA5MjAgNiA5NDUgMTggQzk2NSAxMCA5OTAgMTIgMTAwMCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPScjZmZmJyBzdHJva2Utd2lkdGg9JzMnLz48L3N2Zz4=") center/100% 100% no-repeat;transform-origin:50% 75%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+  #cl-panel.open .cl-head::before{animation:clSnowPile 25s ease-out both}
+  @keyframes clSnowPile{from{transform:scaleY(.8)}to{transform:scaleY(1)}}
+  #cl-panel .cl-head::after{display:none}
+  /* ползунки, переключатели, прокрутка */
+  .cl-range{-webkit-appearance:none;appearance:none;height:4px!important;border:0;border-radius:4px;background:linear-gradient(90deg,var(--cl-accent) var(--p,50%),rgba(127,127,127,.28) var(--p,50%))!important}
+  .cl-range::-webkit-slider-thumb{width:14px!important;height:14px!important;background:#fff!important;border:0!important;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 2px 7px rgba(0,0,0,.35)!important;transition:box-shadow .2s,transform .2s}
+  .cl-range:hover::-webkit-slider-thumb{transform:scale(1.15);box-shadow:0 0 0 6px color-mix(in srgb,var(--cl-accent) 22%,transparent)!important}
+  .cl-range::-moz-range-thumb{width:14px;height:14px;border:0;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.35)}
+  *{scrollbar-width:thin;scrollbar-color:rgba(140,140,150,.45) transparent}
+  /* меню профиля */
+  #cl-profmenu{position:absolute;z-index:30;left:14px;bottom:66px;width:290px;border-radius:14px;overflow:hidden;background:#15171c;color:#eee;border:1px solid rgba(255,255,255,.13);box-shadow:0 18px 50px rgba(0,0,0,.6);animation:clPm .22s ease-out}
+  @keyframes clPm{from{opacity:0;transform:translateY(8px)}}
+  #cl-profmenu .pm-head{display:flex;gap:12px;align-items:center;padding:14px;border-bottom:1px solid rgba(255,255,255,.1)}
+  #cl-profmenu .pm-head b{display:block;font-size:16px;-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:clLoop 4s linear infinite}
+  #cl-profmenu .pm-head span{display:block;font-size:12px;color:#9aa0aa;margin-top:2px}
+  #cl-profmenu .pm-grid{display:grid;grid-template-columns:1fr 1fr;padding:6px}
+  #cl-profmenu button{border:0;background:none;color:#e6e6ea;text-align:left;padding:9px 8px;border-radius:8px;font:600 12.5px system-ui,sans-serif;cursor:pointer}
+  #cl-profmenu button:hover{background:rgba(255,255,255,.08)}
+  #cl-profmenu .pm-exit{display:block;width:100%;padding:12px 14px;border-radius:0;border-top:1px solid rgba(255,255,255,.1);color:#ff7b7b}
+
+  /* 6.2.0 */
+  #cl-launch-avatar{position:relative;display:flex;align-items:center;justify-content:center}
+  #cl-launch-avatar::before{content:'';position:absolute;z-index:12;pointer-events:none;width:78%;height:auto;aspect-ratio:200/160;left:auto;right:-14%;top:-24%;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMTYwJz48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9J3InIHgxPScwJyB5MT0nMCcgeDI9JzEnIHkyPScxJz48c3RvcCBvZmZzZXQ9JzAnIHN0b3AtY29sb3I9JyNmZjRhNTInLz48c3RvcCBvZmZzZXQ9Jy40NScgc3RvcC1jb2xvcj0nI2Q0MTAxZicvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1jb2xvcj0nIzg2MDAwZicvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9J00yOCAxMjIgQzM0IDY2IDY0IDIwIDEwOCAxOCBDMTUyIDE2IDE3OCA1NiAxODIgMTIyIEwxNjQgMTI0IEMxNTYgOTAgMTQ2IDcyIDEzMiA2NCBDMTQyIDc4IDE0NiA5MiAxNDYgMTA4IEMxMDYgOTQgNjIgMTAwIDI4IDEyMiBaJyBmaWxsPSd1cmwoI3IpJy8+PHBhdGggZD0nTTUyIDkyIEM2MiA1NCA4NiAzMiAxMTYgMzAnIGZpbGw9J25vbmUnIHN0cm9rZT0nI2ZmOGE5MCcgc3Ryb2tlLXdpZHRoPSc3JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9Jy40NScvPjxwYXRoIGQ9J00xMzIgNjQgQzEyMCA1MiAxMDQgNTAgOTIgNTQnIGZpbGw9J25vbmUnIHN0cm9rZT0nIzhjMDAxMicgc3Ryb2tlLXdpZHRoPSc0JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9Jy41NScvPjxjaXJjbGUgY3g9JzIzJyBjeT0nMTMxJyByPScxMy44JyBmaWxsPScjZDVkZmVhJy8+PGNpcmNsZSBjeD0nMjgnIGN5PScxMjcnIHI9JzEyLjMnIGZpbGw9JyNkNWRmZWEnLz48Y2lyY2xlIGN4PSczNCcgY3k9JzEyMycgcj0nMTAuNycgZmlsbD0nI2Q1ZGZlYScvPjxjaXJjbGUgY3g9JzQyJyBjeT0nMTE3JyByPScxMS4wJyBmaWxsPScjZDVkZmVhJy8+PGNpcmNsZSBjeD0nNDgnIGN5PScxMTcnIHI9JzExLjEnIGZpbGw9JyNkNWRmZWEnLz48Y2lyY2xlIGN4PSc1NCcgY3k9JzExMycgcj0nMTUuMicgZmlsbD0nI2Q1ZGZlYScvPjxjaXJjbGUgY3g9JzYyJyBjeT0nMTEwJyByPScxNS40JyBmaWxsPScjZDVkZmVhJy8+PGNpcmNsZSBjeD0nNjcnIGN5PScxMTAnIHI9JzExLjknIGZpbGw9JyNkNWRmZWEnLz48Y2lyY2xlIGN4PSc3NScgY3k9JzEwNScgcj0nMTIuMCcgZmlsbD0nI2Q1ZGZlYScvPjxjaXJjbGUgY3g9Jzg0JyBjeT0nMTA0JyByPScxMy40JyBmaWxsPScjZDVkZmVhJy8+PGNpcmNsZSBjeD0nOTEnIGN5PScxMDQnIHI9JzEzLjInIGZpbGw9JyNkNWRmZWEnLz48Y2lyY2xlIGN4PSc5NicgY3k9JzEwMycgcj0nMTEuNScgZmlsbD0nI2Q1ZGZlYScvPjxjaXJjbGUgY3g9JzEwNicgY3k9JzEwNCcgcj0nMTIuMScgZmlsbD0nI2Q1ZGZlYScvPjxjaXJjbGUgY3g9JzExNCcgY3k9JzEwNScgcj0nMTIuMCcgZmlsbD0nI2Q1ZGZlYScvPjxjaXJjbGUgY3g9JzEyMicgY3k9JzEwNycgcj0nMTEuNycgZmlsbD0nI2Q1ZGZlYScvPjxjaXJjbGUgY3g9JzEzMCcgY3k9JzEwOCcgcj0nMTQuOScgZmlsbD0nI2Q1ZGZlYScvPjxjaXJjbGUgY3g9JzEzOScgY3k9JzEwOScgcj0nMTUuNCcgZmlsbD0nI2Q1ZGZlYScvPjxjaXJjbGUgY3g9JzE0NCcgY3k9JzExMicgcj0nMTQuMycgZmlsbD0nI2Q1ZGZlYScvPjxjaXJjbGUgY3g9JzIzJyBjeT0nMTI4JyByPScxMC43JyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nMzEnIGN5PScxMjQnIHI9JzEzLjQnIGZpbGw9JyNmZmYnLz48Y2lyY2xlIGN4PSczOCcgY3k9JzExOCcgcj0nMTQuMCcgZmlsbD0nI2ZmZicvPjxjaXJjbGUgY3g9JzQzJyBjeT0nMTE1JyByPScxMi44JyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nNTAnIGN5PScxMTQnIHI9JzEyLjknIGZpbGw9JyNmZmYnLz48Y2lyY2xlIGN4PSc1NicgY3k9JzEwNycgcj0nMTQuMCcgZmlsbD0nI2ZmZicvPjxjaXJjbGUgY3g9JzYzJyBjeT0nMTA4JyByPScxNC42JyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nNjgnIGN5PScxMDQnIHI9JzEzLjgnIGZpbGw9JyNmZmYnLz48Y2lyY2xlIGN4PSc3NCcgY3k9JzEwMicgcj0nMTEuMycgZmlsbD0nI2ZmZicvPjxjaXJjbGUgY3g9JzgyJyBjeT0nMTAwJyByPScxNC4zJyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nODknIGN5PScxMDAnIHI9JzEyLjUnIGZpbGw9JyNmZmYnLz48Y2lyY2xlIGN4PSc5OScgY3k9Jzk5JyByPScxMi43JyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nMTA2JyBjeT0nMTAyJyByPScxNC42JyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nMTE1JyBjeT0nMTAwJyByPScxMi42JyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nMTIxJyBjeT0nMTA0JyByPScxNS4zJyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nMTI4JyBjeT0nMTAyJyByPScxMS43JyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nMTM3JyBjeT0nMTA2JyByPScxMy40JyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nMTQ1JyBjeT0nMTA2JyByPScxMi42JyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nMTY5JyBjeT0nMTMwJyByPScxNC4zJyBmaWxsPScjZDVkZmVhJy8+PGNpcmNsZSBjeD0nMTYwJyBjeT0nMTI2JyByPScxMi42JyBmaWxsPScjZDVkZmVhJy8+PGNpcmNsZSBjeD0nMTgyJyBjeT0nMTI1JyByPScxNC4wJyBmaWxsPScjZDVkZmVhJy8+PGNpcmNsZSBjeD0nMTY0JyBjeT0nMTQxJyByPScxMy41JyBmaWxsPScjZDVkZmVhJy8+PGNpcmNsZSBjeD0nMTc4JyBjeT0nMTQwJyByPScxMC4wJyBmaWxsPScjZDVkZmVhJy8+PGNpcmNsZSBjeD0nMTcxJyBjeT0nMTE2JyByPSc5LjgnIGZpbGw9JyNkNWRmZWEnLz48Y2lyY2xlIGN4PScxNjknIGN5PScxNDInIHI9JzExLjInIGZpbGw9JyNkNWRmZWEnLz48Y2lyY2xlIGN4PScxODEnIGN5PScxMzQnIHI9JzEwLjMnIGZpbGw9JyNkNWRmZWEnLz48Y2lyY2xlIGN4PScxNTUnIGN5PScxMzUnIHI9JzkuNicgZmlsbD0nI2Q1ZGZlYScvPjxjaXJjbGUgY3g9JzE3MScgY3k9JzEyOCcgcj0nOS4yJyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nMTU4JyBjeT0nMTIzJyByPScxMC4zJyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nMTc5JyBjeT0nMTI2JyByPScxMy41JyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nMTYzJyBjeT0nMTM4JyByPSc4LjknIGZpbGw9JyNmZmYnLz48Y2lyY2xlIGN4PScxNzYnIGN5PScxMzcnIHI9JzkuOCcgZmlsbD0nI2ZmZicvPjxjaXJjbGUgY3g9JzE3MScgY3k9JzExNScgcj0nOC42JyBmaWxsPScjZmZmJy8+PGNpcmNsZSBjeD0nMTcyJyBjeT0nMTQxJyByPSc5LjInIGZpbGw9JyNmZmYnLz48Y2lyY2xlIGN4PScxODMnIGN5PScxMzInIHI9JzExLjEnIGZpbGw9JyNmZmYnLz48Y2lyY2xlIGN4PScxNTknIGN5PScxMzUnIHI9JzEyLjAnIGZpbGw9JyNmZmYnLz48L3N2Zz4=") center/contain no-repeat;transform:rotate(8deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+  #cl-launch-avatar.stock::before{display:none}
+  .cl-ring{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:content-box;line-height:0;padding:3px!important;border-radius:50%!important;flex:0 0 auto;align-self:center}
+  .cl-avclip{display:block;border-radius:50%;overflow:hidden;line-height:0;flex:0 0 auto}
+  .cl-avclip>*{display:block;box-sizing:border-box;border-radius:50%;max-width:none;max-height:none}
+  #cl-profmenu{width:300px}#cl-profmenu .pm-srv{white-space:nowrap}
+  #cl-profmenu .pm-head>div{flex:1;min-width:0}.pm-flame{align-self:flex-start;line-height:0}
+  #cl-profmenu .pm-grid{grid-template-columns:1fr}
+  [data-pane=account]{max-width:520px;margin:0 auto}
+  .pf-hero{position:relative;margin-bottom:44px}
+  .pf-hero #cl-bn-zone{height:120px;width:100%;border-radius:14px;overflow:hidden;margin:0}
+  .pf-hero #cl-av-zone{position:absolute;left:18px;bottom:-36px;width:92px;height:92px;border-radius:50%;overflow:hidden;background:var(--cl-panel);border:3px solid rgba(127,127,127,.55);margin:0}
+  .pf-hero #cl-av-zone img{width:100%!important;height:100%!important}
+  .pf-hint{font-size:11px;color:var(--cl-muted);text-align:right;margin-bottom:8px}
+  .pf-card{margin-top:8px;padding:11px 14px;border-radius:12px;border:1px solid rgba(127,127,127,.22)}
+  .pf-card summary{cursor:pointer;font-weight:800;font-size:13px}
+  .pf-card[open] summary{margin-bottom:8px}
+  .pf-card .cl-btnp{margin-top:8px}
+  .pf-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pf-tools .cl-in{flex:1;min-width:180px;margin:0}.pf-tools .cl-btnp{margin:0}
+  .pf-size{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;font-size:13px}
+  #cl-size{display:flex;padding:3px;border-radius:10px;background:rgba(127,127,127,.14)}
+  #cl-size button{border:0;background:none;color:inherit;font:700 12px system-ui;padding:6px 12px;border-radius:8px;cursor:pointer}
+  #cl-size button.act{background:var(--cl-accent);color:var(--cl-on-accent)}
+  .pf-exit{display:flex;gap:8px;justify-content:center;margin-top:12px}
+  #cl-toast-stack{top:70px}
+  #cl-toast-stack[data-v=bottom]{top:auto;bottom:24px}
+  #cl-toast-stack[data-side=left]{left:0;right:auto}
+  #cl-toast-stack[data-side=right]{right:0;left:auto}
+  #cl-toast-stack[data-side=left] .cl-toast{border-radius:0 13px 13px 0;border-left:3px solid #22c55e}
+  #cl-toast-stack[data-side=right] .cl-toast{border-radius:13px 0 0 13px;border-right:3px solid #22c55e}
+  .cl-chip{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);border-radius:8px;padding:7px 8px;font:600 12px system-ui;text-align:left;cursor:pointer}
+  .cl-search{width:100%;box-sizing:border-box;margin:10px 0 6px}
+  .cl-typelist{display:grid;gap:4px;max-height:50vh;overflow:auto}
+  .cl-typelist .cl-tg{display:flex;justify-content:space-between;gap:9px;align-items:center;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.05);font-size:12px;cursor:pointer}
+
+  /* 6.2 */
+  #cl-launch-avatar::before{display:none!important}
+  .cl-addx{width:auto!important;display:block;margin:8px auto 2px;padding:6px 14px!important;font-size:12px}
+  .pm-flame{display:inline-block;vertical-align:-3px;line-height:0;margin-left:3px;cursor:help}
+  #cl-profmenu .pm-grid{grid-template-columns:1fr 1fr}
+  [data-pane=account] [data-sec]{display:none!important}
+  [data-pane=account][data-view=account] [data-sec=account],[data-pane=account][data-view=security] [data-sec=security],[data-pane=account][data-view=info] [data-sec=info]{display:block!important}
+  [data-pane=account][data-view=account] .pf-size,[data-pane=account][data-view=account] .pf-open,[data-pane=account][data-view=account] .pf-exit{display:flex!important}
+  .pf-title{font-weight:800;font-size:13px;margin-bottom:6px}
+  .pf-open{gap:8px}
+  .pf-open button{flex:1;padding:13px;border-radius:12px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.08);color:inherit;font:800 13px system-ui;cursor:pointer}
+  .pf-open button:hover{border-color:var(--cl-accent)}
+  .cl-media-window .pf-size{background:none;color:#eee}
+  .cl-media-window .cl-btnp.sec{background:#24242d!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important}
+  .cl-auth-autologin span{font-size:12px}
+  .cl-media-window .cl-size{display:flex;gap:3px}
+  .cl-media-window .cl-size button{border:0;background:rgba(255,255,255,.1);color:#eee;font:700 12px system-ui;padding:6px 12px;border-radius:8px;cursor:pointer}
+  .cl-media-window .cl-size button.act{background:#fff;color:#111}
+  .pm-zoom{display:block;margin-top:10px;font:700 12px system-ui}
+  .cl-media-drop{cursor:grab;overflow:hidden}
+  #cl-profile-av-preview{width:104px;height:104px;border-radius:50%;overflow:hidden;margin:0 auto}
+  .cl-auth-window{width:min(340px,92vw)!important;padding:26px 28px 20px!important;border-radius:26px!important;background:linear-gradient(170deg,#1c1f33,#101118 55%)!important;border:1px solid rgba(140,150,255,.25)!important;position:relative}
+  .cl-auth-window .cl-modal-head{position:absolute;right:14px;top:12px;margin:0}
+  .au-logo{width:74px;height:74px;margin:0 auto 8px;border-radius:50%;background:radial-gradient(circle,#39406e,#1b1e33);box-shadow:0 0 0 2px rgba(140,150,255,.45),0 10px 30px rgba(99,102,241,.35);overflow:hidden}
+  .au-logo img{width:100%;height:100%;object-fit:contain}
+  .cl-auth-window h2{font-size:20px!important;margin-bottom:12px!important}
+  .cl-auth-window .cl-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8d93b8!important;margin:9px 0 4px}
+  .cl-auth-window .cl-in{height:40px;border-radius:12px!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important;font-weight:600}
+  .cl-auth-window .cl-in:focus{border-color:#818cf8!important;box-shadow:0 0 0 3px rgba(129,140,248,.22)}
+  .cl-auth-window select.cl-in option{background:#1b1d2b}
+  .cl-auth-window #cl-a-login{height:42px;border:0!important;border-radius:12px;background:linear-gradient(90deg,#6366f1,#8b5cf6)!important;color:#fff!important}
+  .cl-auth-window #cl-a-reg{height:34px;border:0!important;background:none!important;color:#a5b4fc!important;box-shadow:none}
+  #cl-bantip{position:fixed;z-index:2147483647;max-width:320px;padding:12px 14px;border-radius:14px;background:#14151c;color:#eef;border:1px solid rgba(239,68,68,.45);box-shadow:0 14px 40px rgba(0,0,0,.6);font:500 12.5px/1.65 system-ui,sans-serif;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(4px);transition:.16s}
+  #cl-bantip.show{opacity:1;visibility:visible;transform:none}
+  #cl-bantip span,.ac-ban span{color:#9aa0b5}#cl-bantip i,.ac-ban i{color:#fbbf24;font-style:normal}
+  #cl-bantip .warn{color:#fbbf24;font-weight:800}#cl-bantip hr{border:0;border-top:1px solid rgba(255,255,255,.12)}
+  .ac-card{width:min(520px,94vw)!important;max-height:86vh!important}
+  .ac-sec{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05)}
+  .ac-sec h4{margin:0 0 6px;font:800 11px system-ui;text-transform:uppercase;letter-spacing:.08em;color:#8d93b8!important}
+  .ac-row{display:flex;justify-content:space-between;gap:14px;padding:3px 0;font:500 12.5px system-ui}
+  .ac-row span{color:#aab!important}.ac-row b{text-align:right;word-break:break-word}
+  .ac-note{font:500 11px system-ui;color:#8d93b8!important;margin-top:4px}
+  .ac-ban{padding:8px 10px;margin-top:6px;border-radius:9px;border-left:3px solid #555;background:rgba(0,0,0,.25);font-size:12px}
+  .ac-ban.on{border-left-color:#ef4444}.ac-ban em{display:block;font-style:normal;font-weight:800}
   `;
 
   const ICON = {
@@ -1051,7 +1201,7 @@
     }
     return prev[n];
   }
-  // Ключевое слово находит формы слова и опечатки: «бочка» — «бочки», «бочкой», «бочку»
+  // Ключевое слово находит формы слова и опечатки: «бочка» - «бочки», «бочкой», «бочку»
   const kwStem = k => (k.length <= 4 ? k : k.slice(0, k.length - 2));
   function fuzzyHit(low, kws) {
     const toks = low.split(/[^A-Za-zА-Яа-яЁё0-9]+/).filter(Boolean);
@@ -1133,7 +1283,7 @@
   function hlRe() {
     if (HL_CACHE) return HL_CACHE;
     const names = new Set();
-    allAdmins().forEach(p => { names.add(p[0]); names.add(p[1]); });
+    allAdmins().forEach(p => { names.add(p[0]); });
     const admList = [...names].sort((a, b) => b.length - a.length).map(escRe).join('|') || '(?!)';
     const similarList = SIMILAR_NICKS.map(escRe).join('|') || '(?!)';
     const brands = BRANDS.map(b => escRe(b).replace(/ /g, '\\s+')).join('|');
@@ -1208,51 +1358,20 @@
         color: #fff !important; border: 1px solid rgba(255,255,255,.45) !important; box-shadow: none !important; }
       body.cl-bg-on .pagination .page-item.active .page-link, body.cl-bg-on .pagination .page-item.active > span {
         background-color: #c0392b !important; border-color: #c0392b !important; color: #fff !important; }
-      body.cl-ip-hide [data-cl-ip] { display:none !important; }
-      body tr[data-cl-garbage-hidden] { display:none !important; }
+      body.cl-ip-hide .cl-ipv { filter:blur(5px) !important; user-select:none; }
+      .cl-ipv { transition:filter .25s ease; }
+      body tr[data-cl-garbage-hidden], body tr[data-cl-type-hidden] { display:none !important; }
       ${codeRule}`;
     if (idx) {
       if (idx.money) css += `body.cl-money-hide table tr > :nth-child(${idx.money}) { display: none !important; }`;
       if (idx.date) css += `body.cl-date-hide table tr > :nth-child(${idx.date}) { display: none !important; }`;
-      if (idx.ip) css += `body.cl-ip-hide table tr > :nth-child(${idx.ip}) { display:none !important; }`;
+      if (idx.ip) css += `body.cl-ip-hide table tbody tr > td:nth-child(${idx.ip}):not([data-cl-ipdone]) { filter:blur(5px) !important; }
+      body.cl-ip-hide table tbody tr > td:nth-child(${idx.ip}), body.cl-ip-hide table tbody tr > td:nth-child(${idx.ip}) * { pointer-events:none !important; user-select:none !important; }
+      body.cl-ip-hide table tbody tr > td:nth-child(${idx.ip}) .cl-km { pointer-events:auto !important; }`;
     }
     return css;
   }
 
-  const IP_CLS = '.table-secondary,.table-danger,.bg-secondary,.bg-danger,.badge-secondary,.badge-danger,.text-secondary,.text-danger';
-  function isGrayRed(el) {
-    if (el.matches(IP_CLS)) return true;
-    const m = getComputedStyle(el).backgroundColor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/);
-    if (!m) return false;
-    const r = +m[1], g = +m[2], b = +m[3], a = m[4] === undefined ? 1 : +m[4];
-    if (a < 0.3) return false;
-    return (Math.max(r, g, b) - Math.min(r, g, b) < 20 && r > 70 && r < 225) || (r > 150 && g < 120 && b < 120);
-  }
-  document.addEventListener('contextmenu', async event => {
-    if (!working() || uiHost.contains(event.target)) return;
-    const row = event.target.closest('table tbody tr');
-    if (!row || !curIdx) return;
-    const cells = [...row.children];
-    const time = curIdx.date ? (cells[curIdx.date - 1]?.innerText || '').trim() : '';
-    const ip = curIdx.ip ? (cells[curIdx.ip - 1]?.innerText || '').trim() : '';
-    const cleanIp = (ip.match(IP_RE) || []).join(', ');
-    if (!time && !cleanIp) return;
-    event.preventDefault();
-    const text = [time, cleanIp].filter(Boolean).join(' | ');
-    try { await copyText(text); notify('Скопировано', 'В буфере только время и IP-адрес.'); }
-    catch (_) { notify('Не удалось скопировать', 'Проверь разрешение браузера на доступ к буферу.'); }
-  }, true);
-
-  function markIp(idx) {
-    document.querySelectorAll('[data-cl-ip]').forEach(e => e.removeAttribute('data-cl-ip'));
-    if (!working() || !idx || !idx.ip) return;
-    const cells = [...document.querySelectorAll('table tbody tr')].map(tr => tr.children[idx.ip - 1]).filter(Boolean);
-    let n = 0;
-    cells.forEach(c => [c, ...c.querySelectorAll('*')].forEach(el => {
-      if (isGrayRed(el)) { el.setAttribute('data-cl-ip', '1'); n++; }
-    }));
-    if (!n) cells.forEach(c => c.setAttribute('data-cl-ip', '1'));
-  }
   function bgMode() {
     if (!working()) return '';
     const b = cfg('banner');
@@ -1282,7 +1401,8 @@
         const key = ({ ip: 'ipHide', money: 'moneyHide', date: 'dateHide' })[button.dataset.clToggle];
         if (!key) return;
         setCfg(key, !cfg(key));
-        syncSite(true);
+        syncBody();
+        ensureQuickPrivacyControls();
       });
       apply.insertAdjacentElement('afterend', wrap);
     }
@@ -1316,8 +1436,7 @@
   function isGarbageRow(text, settings, actionText = '') {
     const t = String(text || '').toLowerCase();
     const action = String(actionText || text || '').toLowerCase();
-    const customPhrases = String(settings.customPhrases || '').split(/\r?\n/).map(x => x.trim().toLowerCase()).filter(Boolean);
-    if (customPhrases.some(phrase => action.includes(phrase))) return true;
+    if (settings.on === false) return false;
     const match = (key, re) => settings[key] !== false && re.test(t);
     if (match('krya', /кря[- ]?коин|крякоин|krya[- ]?coin/i)) return true;
     if (match('greenhouse', /теплиц|майнинг|майнер/i) && !/(прибыл|получил доход|заработал|выручк)/i.test(t)) return true;
@@ -1335,35 +1454,95 @@
   }
   function applyGarbageFilter() {
     const settings = { ...DEF.garbage, ...(cfg('garbage') || {}) };
+    const on = working();
+    const stamp = on ? JSON.stringify(settings) : 'off';
     document.querySelectorAll('table tbody tr').forEach(row => {
-      const actionCell = row.children && row.children.length > 1 ? row.children[1] : row;
-      const hidden = working() && isGarbageRow(row.innerText || row.textContent, settings, actionCell.innerText || actionCell.textContent);
-      row.toggleAttribute('data-cl-garbage-hidden', hidden);
+      if (row.__clG === stamp) return;
+      row.__clG = stamp;
+      const cell = row.children.length > 1 ? row.children[1] : row;
+      row.toggleAttribute('data-cl-garbage-hidden', on && isGarbageRow(cell.textContent, settings));
     });
   }
+  const swRow = (key, title, checked) => `<label class="cl-tg"><span>${title}</span><input type="checkbox" value="${key}" ${checked ? 'checked' : ''}><i></i></label>`;
   function openGarbagePanel() {
     if (!working()) return;
     let box = q('#cl-garbage-window');
     if (!box) {
       box = document.createElement('div');
       box.id = 'cl-garbage-window';
-      box.innerHTML = `<div class="cl-garbage-card"><div class="cl-garbage-head"><b>Фильтр «Мусор»</b><button type="button" id="cl-garbage-close">✕</button></div><p>Выбери готовые типы записей или добавь собственные фразы. Свои фразы проверяются в столбце «Действие»; каждая фраза — с новой строки.</p><div id="cl-garbage-options"></div><label class="cl-garbage-custom-label" for="cl-garbage-custom">Свои типы логов / фразы</label><textarea id="cl-garbage-custom" rows="5" placeholder="Например: Игроку выдано предупреждение&#10;Изменил номер телефона"></textarea><button type="button" id="cl-garbage-save">Применить фильтр</button></div>`;
+      box.innerHTML = `<div class="cl-garbage-card"><div class="cl-garbage-head"><b>Мусор</b><button type="button" id="cl-garbage-close">✕</button></div><div id="cl-garbage-options"></div></div>`;
       ui.appendChild(box);
       q('#cl-garbage-close').onclick = () => box.classList.remove('open');
-      q('#cl-garbage-save').onclick = () => {
-        const next = {};
+      box.addEventListener('click', e => {
+        if (e.target === box) return box.classList.remove('open');
+        if (e.target.closest('[data-add]')) return openTypePicker();
+        const del = e.target.closest('[data-del]');
+        if (del) { setTypes(getTypes().filter(v => v !== del.dataset.del)); openGarbagePanel(); }
+      });
+      box.addEventListener('change', () => {
+        const next = { types: (cfg('garbage') || {}).types || [] };
         qa('#cl-garbage-options input').forEach(input => next[input.value] = input.checked);
-        next.customPhrases = q('#cl-garbage-custom').value;
         setCfg('garbage', next);
         applyGarbageFilter();
-        box.classList.remove('open');
-        notify('Фильтр «Мусор»', 'Настройки применены к текущим логам.');
-      };
+        applyTypeExclusions();
+        ensureGarbageButton();
+      });
     }
     const saved = { ...DEF.garbage, ...(cfg('garbage') || {}) };
-    q('#cl-garbage-options').innerHTML = GARBAGE_FILTERS.map(([key, title]) => `<label><input type="checkbox" value="${key}" ${saved[key] ? 'checked' : ''}><span>${title}</span></label>`).join('');
-    q('#cl-garbage-custom').value = saved.customPhrases || '';
+    q('#cl-garbage-options').innerHTML = swRow('on', '<b>Фильтр включён</b>', saved.on !== false)
+      + GARBAGE_FILTERS.map(([key, title]) => swRow(key, title, saved[key] !== false)).join('')
+      + (saved.types || []).map(v => `<button type="button" class="cl-chip" data-del="${esc(v)}">${esc(typeLabel(v))} ✕</button>`).join('')
+      + '<button type="button" class="cl-wide cl-addx" data-add>+ Добавить исключение</button>';
     box.classList.add('open');
+  }
+  const getTypes = () => (cfg('garbage') || {}).types || [];
+  const typeLabel = v => (typeOpts.find(o => o.value === v) || {}).label || v;
+  function setTypes(types) {
+    setCfg('garbage', { ...DEF.garbage, ...(cfg('garbage') || {}), types });
+    applyTypeExclusions();
+  }
+  function openTypePicker() {
+    const chosen = new Set(getTypes());
+    const box = sideWindow('cl-type-window', 'Тип запроса',
+      `<input class="cl-search" placeholder="Поиск по названию"><div class="cl-typelist">${typeOpts.map(o => `<label class="cl-tg"><span>${esc(o.label)}</span><input type="checkbox" value="${esc(o.value)}" ${chosen.has(o.value) ? 'checked' : ''}><i></i></label>`).join('') || '<div class="cl-line">Откройте страницу с фильтром «Тип»</div>'}</div>`);
+    box.querySelector('.cl-search').oninput = e => {
+      const text = e.target.value.toLowerCase();
+      box.querySelectorAll('.cl-typelist label').forEach(l => { l.style.display = l.textContent.toLowerCase().includes(text) ? '' : 'none'; });
+    };
+    box.onchange = () => { setTypes([...box.querySelectorAll('.cl-typelist input:checked')].map(i => i.value)); openGarbagePanel(); };
+  }
+  const rowKey = (time, action) => `${time.trim()}|${action.replace(/[👤⛔🛑⚠\uFE0F]/gu, '').replace(/\s+/g, '')}`;
+  let typeCache = { id: '', keys: new Set() }, typeBusy = false;
+  // Строки таблицы не знают свой тип: спрашиваем у сайта записи выбранных типов за те же даты
+  async function applyTypeExclusions() {
+    const rows = [...document.querySelectorAll('table tbody tr')].filter(r => r.children.length > 1);
+    const settings = cfg('garbage') || {};
+    const types = working() && settings.on !== false ? getTypes() : [];
+    const mark = () => rows.forEach(r => r.toggleAttribute('data-cl-type-hidden',
+      !!types.length && typeCache.keys.has(rowKey(r.children[0].textContent, r.children[1].textContent))));
+    if (!types.length || !rows.length) return mark();
+    const times = rows.map(r => r.children[0].textContent.trim()).filter(parseDT).sort();
+    if (!times.length) return;
+    const player = document.querySelector('input[name="player"]')?.value || new URLSearchParams(location.search).get('player') || '';
+    const server = String(getAcc().server);
+    const id = [server, player, times[0], times[times.length - 1], types.join()].join('|');
+    if (typeCache.id === id) return mark();
+    if (typeBusy) return;
+    typeBusy = true;
+    const keys = new Set();
+    try {
+      let cursor = times[times.length - 1];
+      for (let i = 0; i < 4; i++) {
+        const page = await fetchRows(server, { q: { min_period: times[0], max_period: cursor, limit: '1000', ...(player ? { player } : {}) }, types });
+        page.forEach(r => keys.add(rowKey(r.time, r.action)));
+        if (page.length < 1000) break;
+        cursor = page[page.length - 1].time;
+        await new Promise(r => setTimeout(r, Math.max(5000, cdSec() * 1000)));
+      }
+    } catch (e) { notify('Мусор', 'Сайт не отдал исключения, попробуйте позже'); }
+    typeCache = { id, keys };
+    typeBusy = false;
+    mark();
   }
   function ensureGarbageButton() {
     if (!working()) return;
@@ -1377,16 +1556,58 @@
       button.textContent = 'Мусор';
       button.addEventListener('click', openGarbagePanel);
     }
+    let bans = document.querySelector('[data-cl-bans-button="1"]');
+    if (!bans) {
+      bans = document.createElement('button');
+      bans.type = 'button';
+      bans.dataset.clBansButton = '1';
+      bans.textContent = 'Баны';
+      bans.addEventListener('click', openBanWindow);
+      bans.style.cssText = 'appearance:none;height:32px;margin:0;padding:0 12px;border:1px solid rgba(120,120,120,.45);border-radius:8px;background:rgba(127,127,127,.1);color:inherit;font:700 12px/1 system-ui,sans-serif;cursor:pointer;transition:background .25s';
+    }
+    if (bans.parentElement !== wrap) wrap.appendChild(bans);
     // Кнопка находится в одном flex-ряду с быстрыми переключателями, а не рядом отдельным элементом.
     if (button.parentElement !== wrap) wrap.appendChild(button);
     button.style.cssText = 'appearance:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:32px;min-height:32px;margin:0;padding:0 12px;border:1px solid rgba(120,120,120,.45);border-radius:8px;background:rgba(127,127,127,.1);color:#fff!important;font:700 12px/1 system-ui,sans-serif;cursor:pointer;text-align:center;vertical-align:middle;white-space:nowrap;flex:0 0 auto';
   }
 
+  const FROST = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMjAgMTIwJz48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9J2cnIGN4PScwJyBjeT0nMCcgcj0nMSc+PHN0b3Agb2Zmc2V0PScwJyBzdG9wLWNvbG9yPScjZWFmNmZmJyBzdG9wLW9wYWNpdHk9Jy43NScvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1jb2xvcj0nI2VhZjZmZicgc3RvcC1vcGFjaXR5PScwJy8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9JzEyMCcgaGVpZ2h0PScxMjAnIGZpbGw9J3VybCgjZyknLz48cGF0aCBkPSdNMCAwTDk1IDhNMzMgM0w1OCAtMjRNNDIgLTdMNDAgLTIxTTQyIC03TDUzIC02TTQ5IC0xNUw0NSAtMzBNNDkgLTE1TDYxIC0xNk0zMyAzTDUwIDM0TTM5IDE0TDUxIDE5TTM5IDE0TDM1IDI0TTQ0IDIzTDU4IDI4TTQ0IDIzTDM5IDM3TTYyIDVMODUgLTEzTTcwIC0xTDcyIC0xMk03MCAtMUw3OSAtMU03NyAtN0w4MCAtMTdNNzcgLTdMODkgLTRNNjIgNUw4NSAzOU03MCAxN0w4NyAxOU03MCAxN0w2NyAzNU03NyAyN0w4OSAzMU03NyAyN0w3NiA0MU0wIDBMNjMgMzBNMjIgMTFMNDcgNk0zMSA5TDM2IDJNMzEgOUwzOCAxNU0zOCA4TDQ0IC0xTTM4IDhMNDcgMTVNMjIgMTFMMzAgNDBNMjUgMjFMMzYgMzBNMjUgMjFMMTkgMjlNMjcgMzBMMzggMzhNMjcgMzBMMTkgMzlNNDEgMjBMNjMgMTRNNDkgMThMNTQgMTBNNDkgMThMNTUgMjFNNTYgMTZMNjIgOE01NiAxNkw2NSAxOU00MSAyMEw0OSA0MU00NCAyN0w1MyAzME00NCAyN0w0MCAzM000NiAzNEw1MiAzN000NiAzNEw0MiA0ME0wIDBMNzAgNzJNMjQgMjVMNjkgMzJNNDAgMjdMNTYgMTVNNDAgMjdMNDkgMzhNNTMgMzBMNjQgMjJNNTMgMzBMNjQgNDFNMjQgMjVMMjIgNTdNMjQgMzZMMzUgNDVNMjQgMzZMMTMgNDZNMjMgNDZMMjkgNTZNMjMgNDZMMTQgNTRNNDUgNDdMODQgNDlNNTkgNDdMNzAgMzdNNTkgNDdMNjYgNjBNNzEgNDhMODIgMzdNNzEgNDhMODAgNTdNNDUgNDdMMzcgODRNNDIgNjBMNDggNjlNNDIgNjBMMzAgNjhNNDAgNzFMNTAgODFNNDAgNzFMMzAgNzZNMCAwTDI3IDU5TTkgMjFMMzEgMzBNMTcgMjRMMjUgMjFNMTcgMjRMMjAgMzRNMjQgMjdMMzAgMjNNMjQgMjdMMjcgMzdNOSAyMUwzIDQ0TTcgMjlMMTEgMzZNNyAyOUwtMCAzM001IDM2TDEwIDQ0TTUgMzZMLTIgNDBNMTcgMzlMMzUgNDdNMjMgNDJMMzEgMzlNMjMgNDJMMjYgNDhNMjkgNDRMMzUgNDNNMjkgNDRMMzIgNTFNMTcgMzlMOCA1N00xNCA0NUwxNyA1Mk0xNCA0NUw3IDQ2TTExIDUxTDEzIDU3TTExIDUxTDQgNTRNMCAwTDYgOTBNMiAzMUwyNCA1Nk0xMCA0MEwyMCA0ME0xMCA0MEw5IDUxTTE2IDQ4TDMwIDUwTTE2IDQ4TDE3IDU5TTIgMzFMLTI1IDU1TS03IDQwTC05IDUyTS03IDQwTC0xOSA0ME0tMTUgNDdMLTE3IDU5TS0xNSA0N0wtMjggNDZNNCA1OEwzMCA3OE0xMyA2NUwyNCA2Nk0xMyA2NUwxNyA3OU0yMSA3MUwzNSA3Mk0yMSA3MUwyMyA4Nk00IDU4TC0xOSA3N00tNCA2NUwtNyA3N00tNCA2NUwtMTUgNjNNLTExIDcwTC0xMSA4MU0tMTEgNzBMLTIwIDcwJyBzdHJva2U9JyNiZmUzZmYnIHN0cm9rZS13aWR0aD0nLjgnIGZpbGw9J25vbmUnIG9wYWNpdHk9Jy44NScvPjwvc3ZnPg==';
+  function addFrost(...hosts) {
+    hosts.forEach((host, i) => {
+      if (!host || host.querySelector(':scope > .cl-frost')) return;
+      const box = document.createElement('div');
+      box.className = 'cl-frost';
+      const size = i ? 70 : 90;
+      box.style.cssText = i ? 'position:absolute;inset:0;pointer-events:none;z-index:25;overflow:hidden;border-radius:19px' : 'position:fixed;inset:0;pointer-events:none';
+      box.innerHTML = ['left:0;top:0', 'right:0;top:0;transform:scaleX(-1)', 'left:0;bottom:0;transform:scaleY(-1)', 'right:0;bottom:0;transform:scale(-1)']
+        .map(pos => `<i style="position:absolute;width:${size}px;height:${size}px;background:url(${FROST}) 0 0/100% 100%;opacity:.55;${pos}"></i>`).join('');
+      host.appendChild(box);
+    });
+  }
+  function applyAuthVisibility() {
+    const logged = isLogged();
+    const authOpen = !!q('#cl-auth-modal')?.classList.contains('open');
+    ['#cl-btn', '#cl-bubble', '#cl-toast-stack'].forEach(sel => { const el = q(sel); if (el) el.style.visibility = logged ? '' : 'hidden'; });
+    const decor = document.getElementById('cl-ny-decor');
+    if (decor) decor.style.display = logged ? '' : 'none';
+    addFrost(decor, q('#cl-panel'));
+    if (working()) return;
+    document.querySelectorAll('.cl-quick-privacy,.cl-marks,.cl-km').forEach(el => el.remove());
+    document.querySelectorAll('.cl-ipv,.cl-adm-site,.cl-ipwrap').forEach(el => el.replaceWith(...el.childNodes));
+    document.querySelectorAll('[data-cl-ipdone],[data-cl-garbage-hidden],[data-cl-type-hidden]').forEach(el => {
+      el.removeAttribute('data-cl-ipdone'); el.removeAttribute('data-cl-garbage-hidden'); el.removeAttribute('data-cl-type-hidden'); el.style.whiteSpace = ''; delete el.__clKm;
+    });
+    document.querySelectorAll('table tbody tr').forEach(row => { delete row.__clD; delete row.__clG; });
+    qa('.cl-float,#cl-garbage-window').forEach(el => el.classList.remove('open'));
+    q('#cl-profmenu')?.remove();
+  }
   function syncSite(force) {
+    applyAuthVisibility();
     syncBody();
     ensureQuickPrivacyControls();
     ensureGarbageButton();
     applyGarbageFilter();
+    applyTypeExclusions();
     const idx = working() ? colIdx() : null;
     curIdx = idx;
     const key = idx ? `${idx.ip}|${idx.money}|${idx.date}` : '';
@@ -1394,7 +1615,7 @@
       lastIdx = key;
       siteStyle.textContent = working() ? buildSiteCss(idx) : '';
     }
-    markIp(idx);
+    decorateRows(idx);
   }
 
   const bgHost = document.createElement('div');
@@ -1414,7 +1635,7 @@
     syncSite(true);
   }
   document.addEventListener('click', e => {
-    if (!working() || !cfg('ipHide') || !curIdx || !curIdx.ip) return;
+    if (!working() || !cfg('ipHide') || !curIdx || !curIdx.ip || e.target.closest?.('.cl-km')) return;
     const td = e.target.closest && e.target.closest('td,th');
     if (!td || !td.parentElement) return;
     if ([...td.parentElement.children].indexOf(td) === curIdx.ip - 1) {
@@ -1439,6 +1660,9 @@
   let flameUid = 0, syncTimer = null;
   const isBusy = () => busy;
 
+  const paintRanges = () => qa('.cl-range').forEach(el =>
+    el.style.setProperty('--p', ((el.value - el.min) / ((el.max - el.min) || 1) * 100) + '%'));
+  ['input', 'click', 'pointerover'].forEach(type => ui.addEventListener(type, paintRanges));
   const prop = (id, label, min, max, step, val, unit = '') =>
     `<div class="cl-prop"><div class="cl-prophead"><span>${label}</span><em id="${id}v">${val}${unit}</em></div>` +
     `<input class="cl-range" type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
@@ -1582,12 +1806,13 @@
     const size = Math.round(62 * clamp(+cfg('btnScale') || 1, 0.4, 2.5));
     root.style.width = size + 'px';
     root.style.height = size + 'px';
+    root.classList.toggle('stock', !(acc && acc.avatar));
     if (acc && acc.avatar) {
       root.innerHTML = ringAv(acc, size);
       root.title = `Аватар профиля: ${acc.nick}`;
     } else {
       root.innerHTML = avatarHtml(acc, size);
-      root.title = `Аватар по нику: ${acc && acc.nick ? acc.nick : '?'}`;
+      root.title = `Стоковый аватар: ${acc && acc.nick ? acc.nick : '?'}`;
     }
   }
   function applyChar() {
@@ -1642,7 +1867,7 @@
   function applyNotifySettings() {
     const settings = { ...DEF.notify, ...(cfg('notify') || {}) };
     const stack = q('#cl-toast-stack');
-    if (stack) { stack.dataset.side = settings.side === 'right' ? 'right' : 'left'; stack.dataset.style = settings.style || 'slide'; }
+    if (stack) { const side = String(settings.side || 'left'); stack.dataset.side = side.startsWith('right') ? 'right' : 'left'; stack.dataset.v = side.endsWith('bottom') ? 'bottom' : 'top'; stack.dataset.style = settings.style || 'slide'; }
     if (q('#cl-notify-enabled')) q('#cl-notify-enabled').checked = settings.enabled !== false;
     if (q('#cl-notify-side')) q('#cl-notify-side').value = settings.side || 'left';
     if (q('#cl-notify-style')) q('#cl-notify-style').value = settings.style || 'slide';
@@ -1654,9 +1879,10 @@
     applyNotifySettings();
     const el = document.createElement('div');
     el.className = 'cl-toast';
-    el.innerHTML = `<b>${esc(title)}</b>${esc(message)}`;
+    el.innerHTML = `<b>${esc(title)}</b><span>${esc(message)}</span>`;
     q('#cl-toast-stack').appendChild(el);
-    requestAnimationFrame(() => el.classList.add('show'));
+    void el.offsetWidth;
+    setTimeout(() => el.classList.add('show'), 30);
     setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 350); }, clamp(+settings.duration || 5, 4, 10) * 1000);
   }
   function showReleaseCelebration() {
@@ -1687,18 +1913,18 @@
         #cl-ny-decor{position:fixed;inset:0;z-index:2147483645;pointer-events:none;overflow:visible;isolation:isolate}
         #cl-ny-decor .cl-ny-snow{position:fixed;top:-28px;display:block;color:#fff;text-shadow:0 0 7px rgba(255,255,255,.95);opacity:.88;line-height:1;
           animation:clSnowFall linear infinite;will-change:transform;user-select:none}
-        #cl-ny-decor .cl-ny-garland{position:fixed;top:0;left:0;width:52px;height:100vh;overflow:visible;filter:drop-shadow(0 0 16px rgba(255,255,255,1)) drop-shadow(0 0 9px rgba(255,214,140,.9))}
+        #cl-ny-decor .cl-ny-garland{position:fixed;top:0;left:0;width:52px;height:100vh;overflow:visible}
         #cl-ny-decor .cl-ny-garland.cl-ny-right{left:auto;right:0;transform:scaleX(-1)}
         #cl-ny-decor .cl-ny-wire{fill:none;stroke:#17241d;stroke-width:2.2;stroke-linecap:round;opacity:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
         #cl-ny-decor .cl-ny-socket{fill:#26372d;stroke:#aab8ad;stroke-width:.9}
-        #cl-ny-decor .cl-ny-halo{opacity:.58;filter:blur(4px)}
+        #cl-ny-decor .cl-ny-halo{animation:clGarlandGlow 2.4s ease-in-out infinite}
         #cl-ny-decor .cl-ny-bulb{opacity:1;stroke:rgba(255,255,255,.9);stroke-width:.9}
         #cl-ny-decor .cl-ny-highlight{fill:#fff;opacity:1}
         #cl-ny-decor .cl-ny-light{transform-box:fill-box;transform-origin:center;animation:clGarlandGlow 1.8s ease-in-out infinite}
         @keyframes clSnowFall{0%{transform:translate3d(0,-5vh,0) rotate(0)}100%{transform:translate3d(24px,110vh,0) rotate(260deg)}}
         @keyframes clGarlandGlow{0%,100%{opacity:.88;filter:brightness(1.35)}50%{opacity:1;filter:brightness(2.6)}}
         @media(max-width:700px){#cl-ny-decor .cl-ny-garland{width:38px}#cl-ny-decor .cl-ny-snow{opacity:.65}}
-        @media(prefers-reduced-motion:reduce){#cl-ny-decor .cl-ny-snow,#cl-ny-decor .cl-ny-light{animation:none!important}}
+        @media(prefers-reduced-motion:reduce){#cl-ny-decor .cl-ny-snow,#cl-ny-decor .cl-ny-halo{animation:none!important}}
       `;
       document.head.appendChild(style);
     }
@@ -1711,40 +1937,29 @@
       snow += `<span class="cl-ny-snow" style="left:${Math.random() * 100}%;animation-duration:${8 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s;font-size:${size}px">${flakes[i % flakes.length]}</span>`;
     }
     const makeGarland = side => {
-      const colors = ['#fff000', '#00eaff', '#ff4fa3', '#79ff38', '#ffffff', '#ff9b22', '#5b75ff', '#ff3b35'];
-      const height = Math.max(innerHeight, 560);
-      const count = Math.max(18, Math.ceil(height / 36));
-      const points = Array.from({ length: count }, (_, i) => {
-        const y = 12 + i * ((height - 24) / Math.max(1, count - 1));
-        const x = 11 + Math.sin(i * 0.9) * 5 + Math.sin(i * 0.37) * 2.5;
-        return { x, y };
-      });
-      const path = points.map((pt, i) => `${i ? 'L' : 'M'}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(' ');
-      const bulbs = points.map((pt, i) => {
-        const color = colors[(i + (side === 'right' ? 2 : 0)) % colors.length];
-        const delay = ((i * 3) % 11) * .17;
-        const bulbId = `clbulb${side}${i}`;
-        return `<g class="cl-ny-light" style="animation-delay:${delay}s">
-          <path d="M${pt.x.toFixed(1)} ${(pt.y - 10).toFixed(1)}v7" stroke="#17231c" stroke-width="1.5"/>
-          <rect class="cl-ny-socket" x="${(pt.x - 3.8).toFixed(1)}" y="${(pt.y - 6).toFixed(1)}" width="7.6" height="5.2" rx="1.6"/>
-          <defs><radialGradient id="${bulbId}" cx="30%" cy="24%" r="78%">
-            <stop offset="0" stop-color="#fff" stop-opacity="1"/>
-            <stop offset=".22" stop-color="#fff" stop-opacity=".92"/>
-            <stop offset=".58" stop-color="${color}" stop-opacity="1"/>
-            <stop offset="1" stop-color="${color}" stop-opacity=".96"/>
-          </radialGradient></defs>
-          <circle class="cl-ny-halo" cx="${pt.x.toFixed(1)}" cy="${(pt.y + 2).toFixed(1)}" r="11" fill="${color}"/>
-          <circle class="cl-ny-bulb" cx="${pt.x.toFixed(1)}" cy="${(pt.y + 2).toFixed(1)}" r="7.2" fill="url(#${bulbId})"/>
-          <ellipse cx="${(pt.x - 2.1).toFixed(1)}" cy="${(pt.y - .5).toFixed(1)}" rx="2.2" ry="3" fill="#fff" opacity=".82"/>
-          <circle cx="${(pt.x + 2.6).toFixed(1)}" cy="${(pt.y + 4.7).toFixed(1)}" r="1.2" fill="#fff" opacity=".36"/>
-        </g>`;
-      }).join('');
-      return `<svg class="cl-ny-garland ${side === 'right' ? 'cl-ny-right' : 'cl-ny-left'}" viewBox="0 0 62 ${height}" preserveAspectRatio="none" aria-hidden="true"><path class="cl-ny-wire" d="${path}"/>${bulbs}</svg>`;
+      const colors = ['#ff4d5a', '#ffc53d', '#3ddc84', '#4db8ff', '#ff7ad9'];
+      const step = 92, height = Math.max(innerHeight, 560), count = Math.ceil(height / step) + 1;
+      let wire = 'M5 -10', bulbs = '';
+      for (let i = 0; i < count; i++) {
+        const y0 = -10 + i * step;
+        wire += ` Q30 ${y0 + step / 2} 5 ${y0 + step}`;
+        [.3, .7].forEach((t, k) => {
+          const x = 5 + 2 * (1 - t) * t * 25, y = y0 + step * t, n = i * 2 + k + (side === 'right' ? 2 : 0);
+          const c = colors[n % colors.length];
+          bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${k ? -48 : -72})">
+            <circle class="cl-ny-halo" cy="13" r="15" fill="url(#clh${side}${n % colors.length})" style="animation-delay:${(n * .37) % 2.4}s"/>
+            <rect x="-3" y="0" width="6" height="6" rx="1.5" fill="#c9a24a"/>
+            <path d="M0 5C6 8 6.5 15 0 23C-6.5 15 -6 8 0 5Z" fill="${c}"/>
+            <path d="M-2.4 10C-3.4 13 -2.6 16 -1.2 18" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".8"/></g>`;
+        });
+      }
+      const defs = colors.map((c, i) => `<radialGradient id="clh${side}${i}"><stop offset="0" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
+      return `<svg class="cl-ny-garland ${side === 'right' ? 'cl-ny-right' : 'cl-ny-left'}" viewBox="0 0 52 ${height}" preserveAspectRatio="xMinYMin slice" aria-hidden="true"><defs>${defs}</defs><path d="${wire}" fill="none" stroke="#2f5c3f" stroke-width="2.4"/>${bulbs}</svg>`;
     };
     decor.innerHTML = `${snow}${makeGarland('left')}${makeGarland('right')}`;
     document.documentElement.appendChild(decor);
     const today = dayKey(now);
-    if (GM_getValue('cl_ny_last_notice', '') !== today) {
+    if (isLogged() && GM_getValue('cl_ny_last_notice', '') !== today) {
       GM_setValue('cl_ny_last_notice', today);
       const next = new Date(now.getFullYear() + 1, 0, 1);
       const daysLeft = Math.max(0, Math.ceil((next.getTime() - now.getTime()) / 86400000));
@@ -1883,21 +2098,20 @@
      ========================================================= */
   const fitOf = acc => ({ z: 1, x: 50, y: 50, ...((acc && acc.avFit) || {}) });
   const bnFitOf = acc => ({ z: 1, x: 50, y: 50, ...((acc && acc.bnFit) || {}) });
-  const imgFitStyle = f => `object-fit:cover;object-position:${f.x}% ${f.y}%;transform:scale(${f.z})`;
+  const imgFitStyle = f => `object-fit:cover;object-position:${f.x}% ${f.y}%;transform-origin:${f.x}% ${f.y}%;transform:scale(${f.z})`;
   const bgFitStyle = (url, f) => `background-image:url("${url}");background-size:${f.z > 1 ? f.z * 100 + '%' : 'cover'};background-position:${f.x}% ${f.y}%;background-repeat:no-repeat`;
   function avatarHtml(acc, size) {
     if (acc && acc.avatar) {
       return `<img class="cl-avimg" src="${esc(acc.avatar)}" alt="" style="width:${size}px;height:${size}px;${imgFitStyle(fitOf(acc))}">`;
     }
-    const initial = esc(String((acc && acc.nick) || '?').trim().charAt(0).toUpperCase() || '?');
-    return `<div class="cl-avl cl-default-avatar" aria-label="${initial}" style="width:${size}px;height:${size}px;background:color-mix(in srgb,var(--cl-panel-fill) 82%,#777 18%);color:var(--cl-head);font-size:${Math.round(size * .48)}px;font-weight:900;display:flex;align-items:center;justify-content:center">${initial}</div>`;
+    return `<img class="cl-avimg cl-launch-default-png" src="${DEFAULT_LAUNCHER_PNG}" alt="" style="width:${size}px;height:${size}px;object-fit:contain">`;
   }
   // Обводка аватара: при фоне меню не красится, остаётся нейтральной
   function ringAv(acc, size) {
     if (cfg('menuBg')) {
       return `<span style="display:inline-flex;padding:3px;border-radius:50%;background:rgba(127,127,127,.5)">${avatarHtml(acc, size)}</span>`;
     }
-    return `<span class="cl-ring" style="background-image:${roleGrad(curRole())}">${avatarHtml(acc, size)}</span>`;
+    return `<span class="cl-ring" style="background-image:${roleGrad(curRole())}"><span class="cl-avclip" style="width:${size}px;height:${size}px">${avatarHtml(acc, size)}</span></span>`;
   }
   function renderProfile() {
     const acc = getAcc();
@@ -1927,10 +2141,13 @@
     q('#cl-streakdays').textContent = `${days} ${plural(days, ['день', 'дня', 'дней'])}`;
     q('#cl-flametip').innerHTML = TIERS.filter(x => x.d > 0).map(x =>
       `<div class="cl-tline">${flameSvg(x, 22)}<em>${x.d} ${plural(x.d, ['день', 'дня', 'дней'])}</em><span>${x.name}</span></div>`).join('') +
-      `<div class="cl-tnote"><p>Если не зайдете в течение ${STREAK_RESET_DAYS} дней — огонёк будет сброшен.</p><p>При достижении ${STREAK_PROTECT} дней — огонёк не сбросится.</p></div>`;
+      `<div class="cl-tnote"><p>Если не зайдете в течение ${STREAK_RESET_DAYS} дней - огонёк будет сброшен.</p><p>При достижении ${STREAK_PROTECT} дней - огонёк не сбросится.</p></div>`;
   }
   function renderProfileMediaPreview() {
     const acc = getAcc() || {};
+    const z = { av: fitOf(acc).z, bn: bnFitOf(acc).z };
+    qa('[data-zoom]').forEach(el => { el.value = z[el.dataset.zoom]; el.style.setProperty('--p', ((el.value - 1) / 2 * 100) + '%'); });
+    qa('.cl-size button').forEach(b => b.classList.toggle('act', +b.dataset.size === +cfg('btnScale')));
     const av = q('#cl-profile-av-preview');
     const bn = q('#cl-profile-bn-preview');
     if (av) av.innerHTML = avatarHtml(acc, 104);
@@ -1952,11 +2169,24 @@
   function openAuthModal() {
     const modal = q('#cl-auth-modal');
     if (!modal) return;
-    q('#cl-a-autologin').checked = !!cfg('autoLogin');
+    const srv = detectSiteServer();
+    if (!srv && !document.querySelector('select[name="type[]"], form.filter')) return;
+    q('#cl-a-server').style.display = srv ? 'none' : '';
+    q('label[for="cl-a-server"]').style.display = srv ? 'none' : '';
+    if (srv) q('#cl-a-server').value = srv;
+    setTimeout(applyAuthVisibility);
+    const saved = (cfg('accounts') || {})[GM_getValue('cl_remember', '')];
+    if (saved) {
+      q('#cl-a-nick').value = saved.nick;
+      q('#cl-a-pos').value = SELF_POSITIONS.includes(saved.position) ? saved.position : 'Администратор';
+      q('#cl-a-pass').value = '\u2022'.repeat(8);
+      q('#cl-a-autologin').checked = true;
+    }
+    q('#cl-a-autologin').checked = !!cfg('autoLogin') || !!(cfg('accounts') || {})[GM_getValue('cl_remember', '')];
     modal.classList.add('open');
     setTimeout(() => q('#cl-a-nick')?.focus(), 40);
   }
-  function closeAuthModal() { q('#cl-auth-modal')?.classList.remove('open'); }
+  function closeAuthModal() { q('#cl-auth-modal')?.classList.remove('open'); applyAuthVisibility(); }
   function renderAccountForm() {
     const acc = getAcc() || {};
     q('#cl-av-zone').innerHTML = avatarHtml(acc, 112);
@@ -2018,7 +2248,7 @@
     q('#cl-savefile').disabled = all;
     q('#cl-savelogs').closest('.cl-sw').classList.toggle('dis', all);
     q('#cl-savefile').closest('.cl-sw').classList.toggle('dis', all);
-    setRange('cl-scale', '%', Math.round((+cfg('btnScale') || 1) * 100));
+    qa('#cl-size button').forEach(b => b.classList.toggle('act', +b.dataset.size === +cfg('btnScale')));
     renderThemeSecs();
   }
   function resetLogsSettings() {
@@ -2161,7 +2391,7 @@
      ПРОФИЛЬ: действия
      ========================================================= */
   async function changeNick() {
-    const say3 = s => { q('#cl-acc-msg1').textContent = s; };
+    const say3 = s => { q('#cl-acc-msg4').textContent = s; };
     const acc = getAcc();
     if (!acc) return;
     const nn = q('#cl-acc-nick').value.trim();
@@ -2228,7 +2458,37 @@
     renderAuth();
     q('#cl-ct-msg').textContent = 'Связь сохранена';
   }
+  function toggleProfileMenu() {
+    let menu = q('#cl-profmenu');
+    if (menu) return menu.remove();
+    const acc = getAcc();
+    if (!acc) return;
+    const role = curRole();
+    const items = [['profile', 'Мой профиль'], ['account', 'Настройки профиля'], ['security', 'Безопасность'], ['info', 'Информация']];
+    const first = GM_getValue('cl_first_day', dayKey(new Date()));
+    const days = Math.max(1, dayDiff(first, dayKey(new Date())) + 1);
+    menu = document.createElement('div');
+    menu.id = 'cl-profmenu';
+    menu.innerHTML = `<div class="pm-head">${ringAv(acc, 64)}<div><b style="background-image:${roleGrad(role)}">${esc(acc.nick)}</b>
+      <span>${esc(role)}</span><span class="pm-srv">[${esc(acc.server)}] ${esc(serverName(acc.server).replace(/\s*\(.*\)/, ''))} <i class="pm-flame" title="Со скриптом: ${days} ${plural(days, ['день', 'дня', 'дней'])}">${flameSvg(tierOf(Math.max(10, days)), 15)}</i></span></div></div>
+      <div class="pm-grid">${items.map(([k, t]) => `<button type="button" data-pm="${k}">${t}</button>`).join('')}</div>
+      <button type="button" class="pm-exit" data-pm="exit">Выйти из аккаунта</button>`;
+    panel = q('#cl-panel');
+    panel.appendChild(menu);
+    menu.onclick = e => {
+      const k = e.target.closest('[data-pm]')?.dataset.pm;
+      if (!k) return;
+      menu.remove();
+      if (k === 'exit') logout();
+      else if (k === 'account' || k === 'security' || k === 'info') openAccount(k);
+      else activateTab(k);
+    };
+  }
+  ui.addEventListener('click', e => {
+    if (!e.target.closest('#cl-profmenu,#cl-profbtn')) q('#cl-profmenu')?.remove();
+  });
   function logout() {
+    GM_setValue('cl_remember', cfg('autoLogin') ? (cfg('session') || '') : '');
     persistAuthSession(null, false);
     setCfg('workStart', 0);
     updateWorkTimer();
@@ -2327,8 +2587,8 @@
     panel.classList.toggle('blocked', s.dead);
     q('.cl-tab[data-tab="update"]').classList.toggle('upd', s.outdated);
     q('#cl-upd-remote').textContent = s.outdated
-      ? `Доступная версия: v${s.remote} — обнови скрипт, иначе через сутки он перестанет работать`
-      : (s.remote ? `Доступная версия: v${s.remote} — у тебя актуальная` : 'Доступная версия: неизвестно');
+      ? `Доступная версия: v${s.remote} - обнови скрипт, иначе через сутки он перестанет работать`
+      : (s.remote ? `Доступная версия: v${s.remote} - у тебя актуальная` : 'Доступная версия: неизвестно');
     if (s.outdated && cfg('autoUpd') && cfg('autoTried') !== s.remote) {
       setCfg('autoTried', s.remote);
       window.open(UPDATE_URL, '_blank');
@@ -2492,7 +2752,10 @@
       setActive(name);
     }
   }
-  function openAccount() {
+  function openAccount(view) {
+    const pane = q('[data-pane="account"]');
+    pane.dataset.view = ['security', 'info'].includes(view) ? view : 'account';
+    pane.querySelector('.cl-title-sm').textContent = { security: 'Безопасность', info: 'Информация', account: 'Профиль' }[pane.dataset.view];
     const my = ++tabToken;
     const cur = qa('.cl-pane.act')[0];
     const go = () => {
@@ -2538,7 +2801,7 @@
 
     ui.innerHTML = `
       <style>${CSS}</style>
-      <div id="cl-btn" title="CustomLogs — клик: меню, Alt + тяни: перемещение">
+      <div id="cl-btn" title="CustomLogs - клик: меню, Alt + тяни: перемещение">
         <div id="cl-launch-avatar"></div>
         <div class="cl-zzz"><span>z</span><span>z</span><span>Z</span></div>
         <div id="cl-work-timer">00:00:00</div>
@@ -2575,8 +2838,8 @@
       <div id="cl-auth-modal" role="dialog" aria-modal="true" aria-label="Вход и регистрация">
         <div class="cl-auth-window">
           <div class="cl-modal-head"><span></span><button type="button" class="cl-modal-close" id="cl-auth-close" aria-label="Закрыть">✕</button></div>
-          <h2>Вход в CustomLogs</h2>
-          <p class="cl-hint">Профиль локальный и сохраняется в вашем браузере.</p>
+          <div class="au-logo"><img src="${DEFAULT_LAUNCHER_PNG}" alt=""></div>
+          <h2>CustomLogs</h2>
           <label class="cl-lbl" for="cl-a-nick">Никнейм</label>
           <input class="cl-in" id="cl-a-nick" placeholder="Nick_Name" autocomplete="username">
           <label class="cl-lbl" for="cl-a-pos">Роль при регистрации</label>
@@ -2596,7 +2859,7 @@
           <div class="cl-media-tabs"><button type="button" data-media-tab="avatar" class="act">Аватар</button><button type="button" data-media-tab="banner">Баннер</button></div>
           <section class="cl-media-section act" data-media-section="avatar">
             <div class="cl-media-drop" id="cl-profile-av-zone"><div id="cl-profile-av-preview">Выбрать аватар</div></div>
-            <input type="file" id="cl-profile-av-file" accept="image/*" hidden>
+            <label class="pm-zoom">Масштаб<input type="range" class="cl-range" data-zoom="av" min="1" max="3" step="0.05"></label><div class="pf-hint">Тяните картинку мышкой, чтобы переместить</div><div class="pf-card pf-size"><span>Размер на кнопке</span><div class="cl-size"><button type="button" data-size="0.85">Маленький</button><button type="button" data-size="1.3">Средний</button><button type="button" data-size="1.85">Большой</button></div></div><input type="file" id="cl-profile-av-file" accept="image/*" hidden>
             <label class="cl-lbl" for="cl-profile-av-url">Ссылка на аватар</label>
             <div class="cl-urlrow"><input class="cl-in" id="cl-profile-av-url" placeholder="https://..."><button class="cl-btnp" id="cl-profile-av-urlgo">Применить</button></div>
             <div class="cl-media-actions"><button class="cl-btnp small sec" id="cl-profile-av-paste">Из буфера</button><button class="cl-btnp small sec danger" id="cl-profile-av-reset">Сбросить аватар</button></div>
@@ -2604,7 +2867,7 @@
           </section>
           <section class="cl-media-section" data-media-section="banner">
             <div class="cl-media-drop" id="cl-profile-bn-zone"><div id="cl-profile-bn-preview">Выбрать баннер</div></div>
-            <input type="file" id="cl-profile-bn-file" accept="image/*" hidden>
+            <label class="pm-zoom">Масштаб<input type="range" class="cl-range" data-zoom="bn" min="1" max="3" step="0.05"></label><div class="pf-hint">Тяните картинку мышкой, чтобы переместить</div><input type="file" id="cl-profile-bn-file" accept="image/*" hidden>
             <label class="cl-lbl" for="cl-profile-bn-url">Ссылка на баннер</label>
             <div class="cl-urlrow"><input class="cl-in" id="cl-profile-bn-url" placeholder="https://..."><button class="cl-btnp" id="cl-profile-bn-urlgo">Применить</button></div>
             <div class="cl-media-actions"><button class="cl-btnp small sec" id="cl-profile-bn-paste">Из буфера</button><button class="cl-btnp small sec danger" id="cl-profile-bn-reset">Сбросить баннер</button></div>
@@ -2662,97 +2925,30 @@
             <div class="cl-pane" data-pane="account">
               <div class="cl-top">
                 <button class="cl-btnp small sec" id="cl-acc-back">← Назад</button>
-                <div class="cl-title-sm">Настройка профиля</div>
+                <div class="cl-title-sm">Профиль</div>
               </div>
-              <div class="cl-setrow">
-                <div class="cl-setlbl">Аватар:</div>
-                <div>
-                  <div class="cl-avbig" id="cl-av-zone" tabindex="0"></div>
-                  <div class="cl-fit">
-                    <label>Масштаб <input type="range" id="fz-av" min="1" max="3" step="0.05"></label>
-                    <label>Сдвиг по горизонтали <input type="range" id="fx-av" min="0" max="100"></label>
-                    <label>Сдвиг по вертикали <input type="range" id="fy-av" min="0" max="100"></label>
-                  </div>
-                  <div class="cl-urlrow">
-                    <input class="cl-in" id="cl-av-url" placeholder="Ссылка на картинку">
-                    <button class="cl-btnp" id="cl-av-urlgo">Вставить</button>
-                  </div>
-                  <input type="file" id="cl-av-file" accept="image/*" hidden>
-                  <div class="cl-row">
-                    <button class="cl-btnp small sec" id="cl-av-paste">Из буфера</button>
-                    <button class="cl-btnp small sec danger" id="cl-av-reset">Сбросить</button>
-                  </div>
-                  <div class="cl-msg" id="cl-av-msg"></div>
-                </div>
+              <div data-sec="account" class="pf-hero">
+                <div class="cl-bnwide" id="cl-bn-zone" tabindex="0" title="Клик - файл, тяните мышкой, колесо - масштаб"><div id="cl-bn-prev" style="width:100%;height:100%;background:rgba(127,127,127,.15) center/cover no-repeat"></div></div>
+                <div class="cl-avbig" id="cl-av-zone" tabindex="0" title="Клик - файл, тяните мышкой, колесо - масштаб"></div>
               </div>
-              <div class="cl-setrow">
-                <div class="cl-setlbl">Баннер профиля:</div>
-                <div>
-                  <div class="cl-bnwide" id="cl-bn-zone" tabindex="0"><div id="cl-bn-prev" style="width:100%;height:100%;background:var(--cl-panel-fill) center/cover no-repeat"></div></div>
-                  <div class="cl-fit">
-                    <label>Масштаб <input type="range" id="fz-bn" min="1" max="3" step="0.05"></label>
-                    <label>Сдвиг по горизонтали <input type="range" id="fx-bn" min="0" max="100"></label>
-                    <label>Сдвиг по вертикали <input type="range" id="fy-bn" min="0" max="100"></label>
-                  </div>
-                  <div class="cl-urlrow">
-                    <input class="cl-in" id="cl-bn-url" placeholder="Ссылка на картинку">
-                    <button class="cl-btnp" id="cl-bn-urlgo">Вставить</button>
-                  </div>
-                  <input type="file" id="cl-bn-file" accept="image/*" hidden>
-                  <div class="cl-row">
-                    <button class="cl-btnp small sec" id="cl-bn-paste">Из буфера</button>
-                    <button class="cl-btnp small sec danger" id="cl-bn-reset">Сбросить</button>
-                  </div>
-                  <div class="cl-msg" id="cl-bn-msg"></div>
-                </div>
-              </div>
-              <div class="cl-setrow">
-                <div class="cl-setlbl">Связь:</div>
-                <div>
-                  <label class="cl-lbl">VK</label>
-                  <input class="cl-in" id="cl-vk" placeholder="https://vk.ru/имя">
-                  <label class="cl-lbl">Telegram</label>
-                  <input class="cl-in" id="cl-tg" placeholder="@имя">
-                  <button class="cl-btnp small" id="cl-ct-save" style="margin-top:10px">Сохранить связь</button>
-                  <div class="cl-msg" id="cl-ct-msg"></div>
-                </div>
-              </div>
-              <div class="cl-setrow">
-                <div class="cl-setlbl">Запуск:</div>
-                <div>
-                  <label class="cl-sw"><span>Не показывать предупреждение при запуске</span><input type="checkbox" id="cl-warnoff"></label>
-                  <label class="cl-sw"><span>Автоматически входить в аккаунт</span><input type="checkbox" id="cl-auto-login-settings"></label>
-                </div>
-              </div>
-              <div class="cl-grid2">
-                <div class="cl-card" style="margin-top:14px">
-                  <div class="cl-sec">Ник и сервер</div>
-                  <label class="cl-lbl">Новый ник</label>
-                  <input class="cl-in" id="cl-acc-nick">
-                  <label class="cl-lbl">Пароль для подтверждения</label>
-                  <input class="cl-in" id="cl-acc-pass1" type="password">
-                  <button class="cl-btnp small" id="cl-acc-nickgo" style="margin-top:10px">Сменить ник</button>
-                  <label class="cl-lbl">Сервер</label>
-                  <select class="cl-in" id="cl-acc-server">${serverOpts}</select>
-                  <button class="cl-btnp small" id="cl-acc-servergo" style="margin-top:10px">Сохранить сервер</button>
-                  <div class="cl-msg" id="cl-acc-msg1"></div>
-                  <label class="cl-lbl">Моя роль (максимум — Куратор)</label>
-                  <select class="cl-in" id="cl-acc-pos"></select>
-                  <button class="cl-btnp small" id="cl-acc-posgo" style="margin-top:10px">Сохранить роль</button>
-                  <div class="cl-msg" id="cl-acc-msg3"></div>
-                </div>
-                <div class="cl-card" style="margin-top:14px">
-                  <div class="cl-sec">Пароль</div>
-                  <label class="cl-lbl">Старый пароль</label>
-                  <input class="cl-in" id="cl-acc-oldp" type="password">
-                  <label class="cl-lbl">Новый пароль (минимум 4 символа)</label>
-                  <input class="cl-in" id="cl-acc-newp" type="password">
-                  <button class="cl-btnp small" id="cl-acc-passgo" style="margin-top:10px">Сменить пароль</button>
-                  <div class="cl-msg" id="cl-acc-msg2"></div>
-                </div>
-              </div>
-              <button class="cl-btnp sec danger" id="cl-logout" style="margin-top:14px">Выйти из аккаунта</button>
-              <button class="cl-btnp sec danger" id="cl-delacc">Удалить аккаунт</button>
+              <div data-sec="account" class="pf-hint">Клик - загрузить · тянуть мышкой - двигать · колесо - масштаб</div>
+<div data-sec="account" class="pf-open"><button type="button" data-open-media="avatar">Аватар</button><button type="button" data-open-media="banner">Баннер</button></div>
+<div hidden><div class="pf-tools" data-kind="av">
+                  <input class="cl-in" id="cl-av-url" placeholder="Ссылка на картинку или GIF"><button class="cl-btnp small" id="cl-av-urlgo">OK</button>
+                  <button class="cl-btnp small sec" id="cl-av-paste">Из буфера</button><button class="cl-btnp small sec danger" id="cl-av-reset">Сбросить</button>
+                </div><input type="file" id="cl-av-file" accept="image/*" hidden><div class="cl-msg" id="cl-av-msg"></div>
+                <div class="cl-fit" hidden><input type="range" id="fz-av" min="1" max="3" step="0.05"><input type="range" id="fx-av" min="0" max="100"><input type="range" id="fy-av" min="0" max="100"></div><div class="pf-tools" data-kind="bn">
+                  <input class="cl-in" id="cl-bn-url" placeholder="Ссылка на картинку или GIF"><button class="cl-btnp small" id="cl-bn-urlgo">OK</button>
+                  <button class="cl-btnp small sec" id="cl-bn-paste">Из буфера</button><button class="cl-btnp small sec danger" id="cl-bn-reset">Сбросить</button>
+                </div><input type="file" id="cl-bn-file" accept="image/*" hidden><div class="cl-msg" id="cl-bn-msg"></div>
+                <div class="cl-fit" hidden><input type="range" id="fz-bn" min="1" max="3" step="0.05"><input type="range" id="fx-bn" min="0" max="100"><input type="range" id="fy-bn" min="0" max="100"></div></div>
+<div data-sec="account" class="pf-card pf-size"><span>Размер аватарки на кнопке</span><div id="cl-size" class="cl-size"><button type="button" data-size="0.85">Маленький</button><button type="button" data-size="1.3">Средний</button><button type="button" data-size="1.85">Большой</button></div></div>
+<div class="pf-card" data-sec="info"><div class="pf-title">Связь с тобой</div><label class="cl-lbl">VK</label><input class="cl-in" id="cl-vk" placeholder="https://vk.ru/имя"><label class="cl-lbl">Telegram</label><input class="cl-in" id="cl-tg" placeholder="@имя"><button class="cl-btnp small" id="cl-ct-save">Сохранить</button><div class="cl-msg" id="cl-ct-msg"></div></div>
+<div class="pf-card" data-sec="info"><div class="pf-title">Сервер и роль</div><label class="cl-lbl">Сервер</label><select class="cl-in" id="cl-acc-server">${serverOpts}</select><button class="cl-btnp small" id="cl-acc-servergo">Сохранить сервер</button><div class="cl-msg" id="cl-acc-msg1"></div><label class="cl-lbl">Моя роль</label><select class="cl-in" id="cl-acc-pos"></select><button class="cl-btnp small" id="cl-acc-posgo">Сохранить роль</button><div class="cl-msg" id="cl-acc-msg3"></div></div>
+<div class="pf-card" data-sec="security"><div class="pf-title">Никнейм</div><label class="cl-lbl">Новый ник</label><input class="cl-in" id="cl-acc-nick"><label class="cl-lbl">Пароль для подтверждения</label><input class="cl-in" id="cl-acc-pass1" type="password"><button class="cl-btnp small" id="cl-acc-nickgo">Сменить ник</button><div class="cl-msg" id="cl-acc-msg4"></div></div>
+<div class="pf-card" data-sec="security"><div class="pf-title">Пароль</div><label class="cl-lbl">Старый пароль</label><input class="cl-in" id="cl-acc-oldp" type="password"><label class="cl-lbl">Новый пароль (минимум 5 символов)</label><input class="cl-in" id="cl-acc-newp" type="password"><button class="cl-btnp small" id="cl-acc-passgo">Сменить пароль</button><div class="cl-msg" id="cl-acc-msg2"></div></div>
+<div class="pf-card" data-sec="account"><label class="cl-sw"><span>Не показывать предупреждение при запуске</span><input type="checkbox" id="cl-warnoff"></label><label class="cl-sw"><span>Автоматически входить в аккаунт</span><input type="checkbox" id="cl-auto-login-settings"></label></div>
+              <div data-sec="account" class="pf-exit"><button class="cl-btnp small sec danger" id="cl-logout">Выйти из аккаунта</button><button class="cl-btnp small sec danger" id="cl-delacc">Удалить аккаунт</button></div>
             </div>
 
             <div class="cl-pane cl-col" data-pane="settings">
@@ -2768,7 +2964,7 @@
                 <div class="tcards">
                   <div class="tcard" data-t="l-ui">${ICON.eye}<b>Интерфейс</b></div>
                   <div class="tcard" data-t="l-priv">${ICON.sliders}<b>Приватность</b></div>
-                  <div class="tcard" data-t="l-set">${ICON.gear}<b>Настройка</b></div>
+                  <div class="tcard" data-t="l-set" title="Запросы и сохранение">${ICON.gear}</div>
                 </div>
                 <div class="cl-center"><button class="cl-btnp sec danger" id="cl-reset-logs">Сбросить настройки</button></div>
                 <div class="cl-msg" id="cl-reset-logs-msg" style="text-align:center"></div>
@@ -2867,7 +3063,6 @@
                 <div class="th-sec" style="margin-top:0">
                   <div class="cl-sec">Аватар кнопки запуска</div>
                   <div class="cl-hint2">Используется аватарка из раздела «Профиль». Если изображения нет, на кнопке будет круг с первой буквой ника.</div>
-                  ${prop('cl-scale', 'Размер аватарки на кнопке', 40, 250, 5, 100, '%')}
                 </div>
               </div>
 
@@ -2876,7 +3071,7 @@
                 <div class="cl-card" style="margin-top:0">
                   <label class="cl-sw"><span>Показывать уведомления</span><input type="checkbox" id="cl-notify-enabled"></label>
                   <label class="cl-lbl">Сторона появления</label>
-                  <select class="cl-in" id="cl-notify-side"><option value="left">Слева</option><option value="right">Справа</option></select>
+                  <select class="cl-in" id="cl-notify-side"><option value="left">Слева сверху</option><option value="right">Справа сверху</option><option value="left-bottom">Слева снизу</option><option value="right-bottom">Справа снизу</option></select><button type="button" class="cl-btnp small" id="cl-notify-test">Показать пример</button>
                   <label class="cl-lbl">Анимация появления</label>
                   <select class="cl-in" id="cl-notify-style"><option value="slide">Плавный вылет</option><option value="fade">Проявление</option><option value="book">Книжный формат</option></select>
                   ${prop('cl-notify-duration', 'Время на экране', 4, 10, 1, 5, ' сек')}
@@ -2958,7 +3153,7 @@
                   <label class="cl-lbl">Тип запроса</label>
                   <select class="cl-in" id="cl-f-type"><option value="">Все действия</option>${typeSelOpts}</select>
                   ${MECH_FIELDS.map(([k, l]) => rng(k, l)).join('')}
-                  <div class="cl-hint2">Пустое поле или 0 — без ограничения.</div>
+                  <div class="cl-hint2">Пустое поле или 0 - без ограничения.</div>
                 </div>
                 <div class="cl-center"><button class="cl-btnp" id="cl-mf-save">Сохранить фильтры</button></div>
               </div>
@@ -2985,9 +3180,7 @@
 
             <div class="cl-pane cl-offer" data-pane="offer">
               <div class="cl-card offer-card">
-                <div class="cl-verbig">Обратная связь</div>
-                <p class="cl-hint">Нашёл ошибку, заметил недоработку или есть идея для улучшения?</p>
-                <div class="cl-sec offer-center">Обращайтесь сюда</div>
+                <p class="offer-center">Нашли баг, недоработку, обход системы логов?<br>Обращайтесь сюда:</p>
                 <div class="cl-contacts"><a class="cl-link" href="https://t.me/customspb" target="_blank" rel="noopener noreferrer">Telegram · @customspb</a></div>
               </div>
             </div>
@@ -3034,7 +3227,7 @@
 
     /* Навигация */
     qa('.cl-tab').forEach(tab => tab.onclick = () => activateTab(tab.dataset.tab));
-    q('#cl-profbtn').onclick = () => activateTab('profile');
+    q('#cl-profbtn').onclick = e => { e.stopPropagation(); toggleProfileMenu(); };
     q('.cl-head .cl-x').onclick = () => togglePanel(false);
     q('#cl-wclose').onclick = () => q('#cl-win').classList.remove('open');
     q('#cl-warn-ok').onclick = closeWarn;
@@ -3042,7 +3235,7 @@
       if (e.key !== 'Escape') return;
       if (q('#cl-profile-media-modal').classList.contains('open')) return closeProfileMedia();
       if (q('#cl-auth-modal').classList.contains('open')) return closeAuthModal();
-      togglePanel(false);
+      if (panel.classList.contains('open')) togglePanel(false);
     });
     q('#cl-auth-close').onclick = closeAuthModal;
     q('#cl-auth-modal').addEventListener('click', e => { if (e.target.id === 'cl-auth-modal') closeAuthModal(); });
@@ -3093,7 +3286,7 @@
       setCfg('panelPos', { x: r.left, y: r.top });
     });
 
-    /* Кнопка запуска: Alt + тянуть — перемещение, клик — меню */
+    /* Кнопка запуска: Alt + тянуть - перемещение, клик - меню */
     const setBtnPos = (x, y) => {
       btn.style.left = x + 'px';
       btn.style.top = y + 'px';
@@ -3162,7 +3355,8 @@
       const pass = q('#cl-a-pass').value;
       const server = detectSiteServer() || q('#cl-a-server').value;
       if (!nick) return authMsg('Введи ник');
-      if (!/^[\x21-\x7E]{5,64}$/.test(pass)) return authMsg('Пароль: минимум 5 символов, без эмодзи и пробелов');
+      const remembered = mode === 'login' && pass === '\u2022'.repeat(8) && GM_getValue('cl_remember', '') === nick.toLowerCase();
+      if (!remembered && !/^[\x21-\x7E]{5,64}$/.test(pass)) return authMsg('Пароль: минимум 5 символов, без эмодзи и пробелов');
       if (mode === 'register' && !/^[A-Za-z0-9]+_[A-Za-z0-9]+$/.test(nick)) return authMsg('Ник должен быть в формате Nick_Name');
       const key = nick.toLowerCase();
       const accs = cfg('accounts');
@@ -3174,10 +3368,11 @@
       } else {
         const a = accs[key];
         if (!a) return authMsg('Аккаунт не найден, нажми «Создать аккаунт»');
-        if ((await hashPass(pass, a.salt)) !== a.hash) return authMsg('Неверный пароль');
+        if (!remembered && (await hashPass(pass, a.salt)) !== a.hash) return authMsg('Неверный пароль');
         saveAcc(key, { ...(detectSiteServer() ? { server } : {}), seen: Date.now() });
       }
       persistAuthSession(key, q('#cl-a-autologin').checked);
+      if (!q('#cl-a-autologin').checked) GM_setValue('cl_remember', '');
       q('#cl-a-pass').value = '';
       authMsg('');
       closeAuthModal();
@@ -3187,6 +3382,9 @@
       refreshUpdate();
       const acc = getAcc();
       setCfg('workStart', Date.now());
+      try { sessionStorage.removeItem('cl_work_session_started'); } catch (_) {}
+      showReleaseCelebration();
+      startBanSync();
       reloadAdmins(false).then(() => resetHl());
       updateWorkTimer();
       activateTab('home', true);
@@ -3261,7 +3459,7 @@
     });
 
     /* Профиль */
-    q('#cl-goacc').onclick = openAccount;
+    q('#cl-goacc').onclick = () => openAccount('account');
     q('#cl-av').onclick = () => openProfileMedia('avatar');
     q('#cl-profile-banner-edit').onclick = () => openProfileMedia('banner');
     q('#cl-cover').onclick = () => openProfileMedia('banner');
@@ -3318,9 +3516,9 @@
         lastFit = fit;
         if (kind === 'av') {
           const img = zone.querySelector('img');
-          if (img) img.style.objectPosition = `${fit.x}% ${fit.y}%`;
+          if (img) img.style.objectPosition = img.style.transformOrigin = `${fit.x}% ${fit.y}%`;
         } else {
-          const preview = q('#cl-bn-prev');
+          const preview = zone.id.includes('profile') ? zone.querySelector('#cl-profile-bn-preview') || zone : q('#cl-bn-prev');
           if (preview) { preview.style.backgroundPosition = `${fit.x}% ${fit.y}%`; preview.style.backgroundSize = fit.z > 1 ? `${fit.z * 100}%` : 'cover'; }
         }
         q(`#fx-${kind}`).value = fit.x; q(`#fy-${kind}`).value = fit.y;
@@ -3331,10 +3529,28 @@
         if (acc && lastFit) saveAcc(acc.key, kind === 'av' ? { avFit: lastFit } : { bnFit: lastFit });
         active = false; pointerId = null; lastFit = null;
       };
+      zone.addEventListener('wheel', event => {
+        const acc = getAcc();
+        if (!acc) return;
+        event.preventDefault();
+        const cur = kind === 'av' ? fitOf(acc) : bnFitOf(acc);
+        saveAcc(acc.key, { [kind === 'av' ? 'avFit' : 'bnFit']: { ...cur, z: clamp(+cur.z - Math.sign(event.deltaY) * .08, 1, 3) } });
+        renderAuth(); renderAccountForm(); renderProfileMediaPreview();
+      }, { passive: false });
+      // после перетаскивания не открываем выбор файла
+      let moved = false;
+      zone.addEventListener('pointerdown', e => { moved = false; zone.__s = [e.clientX, e.clientY]; });
+      zone.addEventListener('pointermove', e => { if (active && zone.__s && Math.hypot(e.clientX - zone.__s[0], e.clientY - zone.__s[1]) > 4) moved = true; });
+      zone.addEventListener('click', e => { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
+      zone.addEventListener('pointerup', e => { stop(e); if (moved) { renderAuth(); renderProfileMediaPreview(); } });
       zone.addEventListener('pointerup', stop); zone.addEventListener('pointercancel', stop); zone.addEventListener('lostpointercapture', stop);
     };
     bindCropDrag('#cl-av-zone', 'av');
     bindCropDrag('#cl-bn-zone', 'bn');
+    bindCropDrag('#cl-profile-av-zone', 'av');
+    bindCropDrag('#cl-profile-bn-zone', 'bn');
+    [['#cl-av-zone', 'avatar'], ['#cl-bn-zone', 'banner']].forEach(([sel, kind]) =>
+      q(sel).addEventListener('click', e => { e.stopImmediatePropagation(); openProfileMedia(kind); }, true));
     bindUploader({
       zone: q('#cl-av-zone'), input: q('#cl-av-file'), urlInput: q('#cl-av-url'), urlBtn: q('#cl-av-urlgo'),
       pasteBtn: q('#cl-av-paste'), status: q('#cl-av-msg'), maxMB: MAX_UPLOAD_MB,
@@ -3463,13 +3679,24 @@
     };
 
     /* Старые эффекты персонажей удалены; размер аватара кнопки сохранён. */
-    bindRange('cl-scale', '%', v => {
-      setCfg('btnScale', v / 100);
-      applyChar();
-      keepBtn();
+    qa('.cl-size').forEach(group => group.onclick = e => {
+      const b = e.target.closest('[data-size]');
+      if (!b) return;
+      setCfg('btnScale', +b.dataset.size);
+      applyChar(); placePanel();
+      qa('.cl-size button').forEach(x => x.classList.toggle('act', x.dataset.size === b.dataset.size));
     });
+    qa('[data-zoom]').forEach(el => el.addEventListener('input', () => {
+      const acc = getAcc();
+      if (!acc) return;
+      const av = el.dataset.zoom === 'av';
+      saveAcc(acc.key, { [av ? 'avFit' : 'bnFit']: { ...(av ? fitOf(acc) : bnFitOf(acc)), z: +el.value } });
+      renderAuth(); renderProfileMediaPreview();
+    }));
+    qa('[data-open-media]').forEach(b => b.onclick = () => openProfileMedia(b.dataset.openMedia));
 
     /* Анимация меню отключена; звёзды остаются только фоновым эффектом. */
+    q('#cl-notify-test').onclick = () => notify('Проверка связи', 'Так выглядят уведомления CustomLogs.');
     q('#cl-notify-enabled').onchange = e => { const n = { ...(cfg('notify') || DEF.notify), enabled: e.target.checked }; setCfg('notify', n); applyNotifySettings(); };
     q('#cl-notify-side').onchange = e => { const n = { ...(cfg('notify') || DEF.notify), side: e.target.value }; setCfg('notify', n); applyNotifySettings(); };
     q('#cl-notify-style').onchange = e => { const n = { ...(cfg('notify') || DEF.notify), style: e.target.value }; setCfg('notify', n); applyNotifySettings(); };
@@ -3543,6 +3770,7 @@
     let body;
     if (job.kind === 'probiv') body = renderProbivHtml(job);
     else if (job.kind === 'mech') body = renderMechHtml(job) || '<div class="info">Подозрительных действий не найдено</div>';
+    else if (job.kind === 'bans') body = rowsHtml(job.rows) || '<div class="info">Банов за период нет</div>';
     else body = renderVirtHtml(job);
     showWin(title, found + note + body, job);
   }
@@ -3636,7 +3864,7 @@
     let panelBox = body.querySelector('.cl-ip-distance-panel');
     if (!panelBox) { panelBox = document.createElement('div'); panelBox.className = 'cl-ip-distance-panel'; body.prepend(panelBox); }
     if (ips.length < 2) { panelBox.innerHTML = '<b>Недостаточно адресов</b><p>Для сравнения нужно минимум два разных IP в результатах.</p>'; return; }
-    if (!window.confirm('Для поиска IP-данных адреса будут отправлены в IPinfo, а при отсутствии координат — в ipwho.is. Продолжить?')) return;
+    if (!window.confirm('Для поиска IP-данных адреса будут отправлены в IPinfo, а при отсутствии координат - в ipwho.is. Продолжить?')) return;
     panelBox.innerHTML = '<b>Определяю примерные координаты IP…</b><p>Будут обработаны первые 20 уникальных адресов. Скрытие IP в таблице не влияет на исходные данные.</p>';
     const results = [];
     for (let i = 0; i < ips.length; i += 4) {
@@ -3651,7 +3879,7 @@
     if (valid.length < 2) { panelBox.innerHTML = '<b>Не удалось сравнить IP</b><p>Сервис не определил местоположение как минимум двух адресов.</p>'; return; }
     const base = valid[0];
     const place = geo => [geo.city, geo.region, geo.country].filter(Boolean).join(', ') || 'местоположение не указано';
-    const rows = valid.slice(1).map(item => { const km = Math.round(distanceKm(base.geo, item.geo)); const tone = km <= 150 ? 'good' : km >= 250 && km <= 350 ? 'mid' : km > 400 ? 'bad' : ''; const info = item.geo.ipinfo; const meta = info ? [info.country || info.country_code, info.asn, info.as_name].filter(Boolean).join(' · ') : 'IPinfo не вернул данные'; return `<div class="cl-ip-distance-row ${tone}">${esc(item.ip)} · ${esc(place(item.geo))} — <b>${km.toLocaleString('ru-RU')} км</b><small class="cl-ipinfo-meta">IPinfo: ${esc(meta)}</small></div>`; }).join('');
+    const rows = valid.slice(1).map(item => { const km = Math.round(distanceKm(base.geo, item.geo)); const tone = km <= 150 ? 'good' : km >= 250 && km <= 350 ? 'mid' : km > 400 ? 'bad' : ''; const info = item.geo.ipinfo; const meta = info ? [info.country || info.country_code, info.asn, info.as_name].filter(Boolean).join(' · ') : 'IPinfo не вернул данные'; return `<div class="cl-ip-distance-row ${tone}">${esc(item.ip)} · ${esc(place(item.geo))} - <b>${km.toLocaleString('ru-RU')} км</b><small class="cl-ipinfo-meta">IPinfo: ${esc(meta)}</small></div>`; }).join('');
     const errors = results.filter(result => result.error).map(result => `${result.ip}: ${result.error}`).join('; ');
     panelBox.innerHTML = `<b>Примерное расстояние между IP</b><p>Точка отсчёта: ${esc(base.ip)} · ${esc(place(base.geo))}</p>${rows}` +
       (errors ? `<p>Не удалось определить: ${esc(errors)}</p>` : '') +
@@ -3715,10 +3943,11 @@
   /* =========================================================
      АДМИНИСТРАЦИЯ: списки по серверам
      ========================================================= */
-  // Одна строка: ник (+ сердечко для женского ника) [короткое имя] — должность цветом
+  // Одна строка: ник (+ сердечко для женского ника) [короткое имя] - должность цветом
   function parseAdminGroups(html, postId) {
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    const selectors = postId === '1144' ? [] : [
+    const first = postId === '1144' || postId === 'first';
+    const selectors = first ? [] : [
       `#js-post-${postId} .bbWrapper`, `#post-${postId} .bbWrapper`,
       `[data-content="post-${postId}"] .bbWrapper`, `[data-lb-id="post-${postId}"] .bbWrapper`,
       `article[id*="${postId}"] .bbWrapper`, `[id$="${postId}"] .bbWrapper`,
@@ -3732,9 +3961,10 @@
         || !!el.querySelector(`a[href*="post-${postId}"], a[href*="#${postId}"]`));
       body = target ? (target.querySelector('.bbWrapper') || target) : null;
     }
-    if (!body && postId === '327643') body = doc.querySelector('.message--post .bbWrapper') || doc.querySelector('.bbWrapper');
-    if (!body && postId === '1144') body = doc.querySelector('.message--post .bbWrapper') || doc.querySelector('.bbWrapper');
+    if (!body && first) body = doc.querySelector('.message--post .bbWrapper') || doc.querySelector('.bbWrapper');
     if (!body) return [];
+    // У отсоединённого документа нет innerText: переносы строк добавляем сами
+    body.querySelectorAll('br,div,p,li,tr,h1,h2,h3,h4').forEach(el => el.after(doc.createTextNode('\n')));
 
     const found = [];
     const add = (nick, short, position) => {
@@ -3748,7 +3978,7 @@
     };
     body.querySelectorAll('tr').forEach(tr => {
       const cells = [...tr.querySelectorAll('th,td')].map(c => (c.innerText || c.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
-      if (cells.length >= 3) add(cells[0], cells[1], cells.slice(2).join(' — '));
+      if (cells.length >= 3) add(cells[0], cells[1], cells.slice(2).join(' - '));
       else if (cells.length === 2) {
         const m = cells[0].match(/^([A-Za-z][A-Za-z0-9_.-]{2,})\s*\[([^\]]{1,30})\]$/);
         if (m) add(m[1], m[2], cells[1]);
@@ -3765,7 +3995,7 @@
       let m;
       while ((m = re.exec(text))) {
         if (index === 0) add(m[1], m[2], m[3]);
-        else if (index === 1) add(m[1], '', `${m[2]} — ${m[3]}`);
+        else if (index === 1) add(m[1], '', `${m[2]} - ${m[3]}`);
         else if (/админ|куратор|хелпер|следящ|помощник|руковод|модератор|га|event|гс\b|згс/i.test(m[2])) add(m[1], '', m[2]);
       }
     });
@@ -3774,6 +4004,18 @@
         const line = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
         const m = line.match(/^([A-Za-z][A-Za-z0-9_.-]{2,})\s*\[([^\]]{1,30})\]\s*(?:[—–-]|:)\s*(.{2,140})$/);
         if (m) add(m[1], m[2], m[3]);
+      });
+    }
+    if (!found.length) {
+      // Запасной разбор: строка с Nick_Name, должность берём из строки или из заголовка выше
+      const POS = /админ|куратор|хелпер|следящ|помощник|руковод|модератор|заместитель|\bз?га\b|гс\b/i;
+      let head = 'Администратор';
+      (body.textContent || '').split('\n').forEach(raw => {
+        const line = raw.replace(/[\u00a0\u200b]/g, ' ').replace(/\s+/g, ' ').trim();
+        const m = line.match(/\b([A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*)\b/);
+        if (!m) { if (line.length < 80 && POS.test(line)) head = line.replace(/[:\-—–]+$/, '').trim(); return; }
+        const rest = line.slice(m.index + m[1].length).replace(/^[\s\[\]|:—–-]+/, '').trim();
+        add(m[1], '', POS.test(rest) ? rest.slice(0, 120) : head);
       });
     }
     if (!found.length) return [];
@@ -3787,31 +4029,29 @@
     return [...grouped.values()];
   }
 
-  let adminLoadPromise = null;
-  let adminAutoTried = false;
+  const adminLoads = {};
   async function reloadAdmins(manual = false) {
-    if (adminLoadPromise) return adminLoadPromise;
-    const acc = getAcc();
-    const serverId = String(acc?.server || detectSiteServer() || '501');
+    const serverId = String(getAcc()?.server || detectSiteServer() || '501');
     const source = ADMIN_FORUM_POSTS.find(item => item.id === serverId);
     if (!source) return 0;
-    const saved = cfg('adminServers') || {};
-    if (!manual && Array.isArray(saved[serverId]) && saved[serverId].length) return saved[serverId].length;
-    adminLoadPromise = (async () => {
+    const saved = (cfg('adminServers') || {})[serverId];
+    const at = +GM_getValue('cl_admin_at_' + serverId, 0);
+    if (!manual && saved && saved.length && Date.now() - at < 6 * 3600000) return saved.length;
+    if (!adminLoads[serverId]) adminLoads[serverId] = (async () => {
       try {
-        const html = await fetchPage2(source.url);
-        const groups = parseAdminGroups(html, source.postId);
+        const groups = parseAdminGroups(await fetchPage2(source.url), source.postId);
         if (!groups.length) return 0;
         setCfg('adminServers', { ...(cfg('adminServers') || {}), [serverId]: groups });
+        GM_setValue('cl_admin_at_' + serverId, Date.now());
         resetHl();
+        syncSite(false);
         return groups.reduce((sum, group) => sum + (group.people || []).length, 0);
       } catch (error) {
         console.warn('[CustomLogs] Не удалось обновить список администрации:', error);
         return 0;
-      }
+      } finally { delete adminLoads[serverId]; }
     })();
-    try { return await adminLoadPromise; }
-    finally { adminLoadPromise = null; }
+    return adminLoads[serverId];
   }
   function fetchPage2(url) {
     return new Promise((resolve, reject) => {
@@ -3828,7 +4068,7 @@
      ЛОГИРОВАНИЕ
      ========================================================= */
   function renderLogs() {
-    const list = cfg('jobs').filter(j => j.kind !== 'bans').sort((a, b) => (b.created || 0) - (a.created || 0));
+    const list = cfg('jobs').slice().sort((a, b) => (b.created || 0) - (a.created || 0));
     q('#cl-logs').innerHTML = list.length ? list.map(j => `
       <div class="job">
         <div class="jdate">${esc(dateTimeRu(j.created))}<span class="job-kind">${esc(KIND_TITLE[j.kind] || j.kind || 'Проверка')}</span></div>
@@ -3889,9 +4129,14 @@
   }
 
   // Одна пачка. При 409/429/503 или обрыве сети ждём 5 минут и повторяем, прогресс не теряется
+  function siteServer(own) {
+    const name = serverName(String(own)).replace(/\s*\(.*\)/, '').toLowerCase();
+    const opt = name && [...document.querySelectorAll('select[name="server_number"] option')].find(o => o.textContent.toLowerCase().includes(name));
+    return opt ? opt.value : String(own);
+  }
   async function fetchPage(acc, job, per) {
     const p = new URLSearchParams();
-    p.set('server_number', acc.server);
+    p.set('server_number', siteServer(acc.server));
     p.set('min_period', job.from);
     p.set('max_period', job.cursor);
     p.set('limit', String(per));
@@ -4055,6 +4300,7 @@
   function rowLine(kind, r) {
     if (kind === 'probiv') return `${r.t} | ${r.a}`;
     if (kind === 'mech') return `[${r.cat}] ${r.t} | ${r.who} | ${r.a}`;
+    if (kind === 'bans') return `${r.t} | ${r.a}`;
     return `${r.sign}${r.amt} | ${r.t} | ${r.a}`;
   }
   function saveText(name, text) {
@@ -4075,9 +4321,9 @@
       `Дата проверки: ${dateTimeRu(job.created)}`,
       `Период от: ${job.from}`,
       `Период до: ${job.to}`,
-      `Ник пользователя: ${P.nick || '—'}`,
-      `Искали: ${(P.kws || []).join(', ') || '—'}`,
-      `Тип запроса: ${P.typeLabel || '—'}`,
+      `Ник пользователя: ${P.nick || '-'}`,
+      `Искали: ${(P.kws || []).join(', ') || '-'}`,
+      `Тип запроса: ${P.typeLabel || '-'}`,
       `Строк просмотрено: ${job.scanned || 0}`,
       `Строк найдено: ${rows.length}`,
       `Ошибки поиска: ${(job.errors || []).join('; ') || 'нет'}`,
@@ -4122,9 +4368,9 @@
       const from = normDT(H['Период от']), to = normDT(H['Период до']);
       const cursor = rows.map(r => r.t).sort()[0];
       if (!from || !to || !cursor) throw new Error('не нашла даты в файле');
-      const nick = H['Ник пользователя'] && H['Ник пользователя'] !== '—' ? H['Ник пользователя'] : '';
-      const kws = H['Искали'] && H['Искали'] !== '—' ? splitKw(H['Искали']) : [];
-      const typeLabel = H['Тип запроса'] && H['Тип запроса'] !== '—' ? H['Тип запроса'] : '';
+      const nick = H['Ник пользователя'] && H['Ник пользователя'] !== '-' ? H['Ник пользователя'] : '';
+      const kws = H['Искали'] && !['-', '\u2014'].includes(H['Искали']) ? splitKw(H['Искали']) : [];
+      const typeLabel = H['Тип запроса'] && !['-', '\u2014'].includes(H['Тип запроса']) ? H['Тип запроса'] : '';
       const opt = typeLabel ? typeOpts.find(o => o.label === typeLabel) : null;
       if (!nick && !kws.length && !opt) throw new Error('в файле нет ника или ключевых слов');
       const title = nick || kws.join(', ') || typeLabel;
@@ -4154,14 +4400,13 @@
   function hl(text) {
     const s = String(text);
     const tone = SPEND_RE.test(s) ? 'sp' : 'mn';
-    const hiddenIp = cfg('ipHide');
     let out = '', last = 0, m;
     const re = hlRe();
     re.lastIndex = 0;
     while ((m = re.exec(s))) {
       const f = m[0];
       out += esc(s.slice(last, m.index));
-      if (m[1]) out += hiddenIp ? '<b class="ip">скрыто</b>' : `<b class="ip">${esc(f)}</b>`;
+      if (m[1]) out += `<b class="ip">${esc(f)}</b>`;
       else if (m[2]) out += `<b class="${tone}">${esc(f)}</b>`;
       else if (m[3]) out += `<b class="az">${esc(f)}</b>`;
       else if (m[4]) out += `<b class="sid">${esc(f)}</b>`;
@@ -4287,20 +4532,490 @@
   const freshBrowser = browserFresh();
   markBrowser();
   touchStreak();
+  if (!GM_getValue('cl_first_day', '')) GM_setValue('cl_first_day', dayKey(new Date(Date.now() - (Math.max(1, (cfg('streak') || {}).days || 1) - 1) * DAY_MS)));
 
+  /* =========================================================
+     6.1: СТРОКИ ЛОГОВ (IP, расстояние, админы, баны, аккаунт)
+     ========================================================= */
+  const NICK_RE = /\b[A-Za-z0-9]+_[A-Za-z0-9]+\b/g;
+  const BAN_ICON_CSS = 'cursor:help';
+  const rowStyle = document.createElement('style');
+  rowStyle.textContent = `
+    .cl-adm-site{font-weight:900;background:linear-gradient(90deg,#fff,#555,#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 0 1px #888);animation:clAdm 4s linear infinite}
+    @keyframes clAdm{to{background-position:-200% 0}}
+    .cl-marks{display:inline-flex;align-items:center;gap:3px;margin-left:4px;vertical-align:middle;line-height:1;height:16px}.cl-ban-mark{font-size:12px}.cl-acc-btn{border:0;background:none;padding:0;margin:0;line-height:1;cursor:pointer;font-size:12px;opacity:.8}.cl-acc-btn:hover{opacity:1}
+    .cl-ipwrap{display:inline-block;vertical-align:middle}
+    .cl-km{display:inline-block;vertical-align:middle;margin-left:10px;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
+    .cl-km:hover{text-decoration:underline}
+    .cl-km.g{color:#22c55e!important;-webkit-text-fill-color:#22c55e}.cl-km.y{color:#eab308!important;-webkit-text-fill-color:#eab308}.cl-km.r{color:#ef4444!important;-webkit-text-fill-color:#ef4444}`;
+  document.head.appendChild(rowStyle);
+
+  function wrapText(root, re, make) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) if (!walker.currentNode.parentElement.closest('.cl-ipv,.cl-adm-site,.cl-km')) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const text = node.nodeValue;
+      const found = [...text.matchAll(re)];
+      if (!found.length) return;
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      found.forEach(m => { frag.append(text.slice(last, m.index), make(m[0])); last = m.index + m[0].length; });
+      frag.append(text.slice(last));
+      node.replaceWith(frag);
+    });
+  }
+  const mk = (tag, cls, text) => { const el = document.createElement(tag); el.className = cls; el.textContent = text; return el; };
+
+  function decorateRows(idx) {
+    if (!working()) return;
+    const admins = new Set(allAdmins().map(p => String(p[0]).toLowerCase()));
+    const server = String(getAcc()?.server || '');
+    const bans = banStore(server);
+    const stamp = `${server}|${admins.size}|${bans.list.length}|${Object.keys(bans.ips).length}|${Object.keys(bans.twins).length}`;
+    const lastIpByNick = {};
+    document.querySelectorAll('table tbody tr').forEach(row => {
+      const actionCell = row.children[1];
+      const ipCell = idx && idx.ip ? row.children[idx.ip - 1] : null;
+      if (ipCell && !ipCell.hasAttribute('data-cl-ipdone')) {
+        wrapText(ipCell, IP_RE, ip => mk('span', 'cl-ipv', ip));
+        ipCell.setAttribute('data-cl-ipdone', '1');
+      }
+      if (!actionCell) return;
+      const nick = (whoOf(actionCell.textContent).match(/^[A-Za-z0-9_]+/) || ['?'])[0];
+      if (ipCell) queueDistance(ipCell, nick, lastIpByNick);
+      if (row.__clD === stamp) return;
+      row.__clD = stamp;
+      row.querySelectorAll('.cl-marks').forEach(e => e.remove());
+      q('#cl-bantip')?.classList.remove('show');
+      if (admins.size) wrapText(actionCell, NICK_RE, n => admins.has(n.toLowerCase()) ? mk('span', 'cl-adm-site', n) : document.createTextNode(n));
+      if (!/^[A-Za-z0-9]+_[A-Za-z0-9]+$/.test(nick)) return;
+      const btnAcc = mk('button', 'cl-acc-btn', '👤');
+      btnAcc.type = 'button';
+      btnAcc.title = 'Информация об аккаунте ' + nick;
+      btnAcc.onclick = e => { e.preventDefault(); e.stopPropagation(); openAccountWindow(nick); };
+      const ips = ipCell ? [...ipCell.querySelectorAll('.cl-ipv')].map(e => e.textContent) : [];
+      const mark = banMark(bans, nick, ips);
+      const marks = mk('span', 'cl-marks', '');
+      marks.append(...(mark ? [mark, btnAcc] : [btnAcc]));
+      placeAfterNick(actionCell, nick, [marks]);
+    });
+  }
+
+  function placeAfterNick(cell, nick, els) {
+    const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode, at = node.nodeValue.indexOf(nick);
+      if (at < 0) continue;
+      const parent = node.parentElement;
+      if (parent !== cell && parent.textContent.trim() === nick) parent.after(...els);
+      else { node.splitText(at + nick.length); node.after(...els); }
+      return;
+    }
+    cell.append(...els);
+  }
+
+  /* ---------- расстояние между IP ---------- */
+  let geoChain = Promise.resolve();
+  const geoMemo = {};
+  const geoOf = ip => geoMemo[ip] || (geoMemo[ip] = (geoChain = geoChain.catch(() => {}).then(async () => {
+    const cached = GEO_CACHE[ip];
+    if (cached) return cached;
+    await new Promise(r => setTimeout(r, 350));
+    return lookupIpGeo(ip);
+  })));
+  function queueDistance(cell, nick, lastIpByNick) {
+    if (cell.__clKm) return;
+    const spans = [...cell.querySelectorAll('.cl-ipv')];
+    if (!spans.length) return;
+    const ips = spans.map(e => e.textContent);
+    // две разные IP в ячейке (рег. и последний), иначе сравниваем с прошлым IP того же игрока на странице
+    let from = ips[0], to = ips.find(ip => ip !== from);
+    if (!to && lastIpByNick[nick] && lastIpByNick[nick] !== from) to = lastIpByNick[nick];
+    if (nick !== '?') lastIpByNick[nick] = from;
+    if (!to) return;
+    cell.__clKm = true;
+    Promise.all([geoOf(from), geoOf(to)]).then(([a, b]) => {
+      const km = Math.round(distanceKm(a, b));
+      const el = mk('span', 'cl-km ' + (km <= 150 ? 'g' : km <= 400 ? 'y' : 'r'), `${km} км`);
+      el.title = 'Нажмите, чтобы увидеть подробности';
+      el.onclick = e => { e.preventDefault(); e.stopPropagation(); openGeoWindow(from, to, a, b, km); };
+      const wrap = document.createElement('span');
+      wrap.className = 'cl-ipwrap';
+      wrap.append(...cell.childNodes);
+      cell.append(wrap, el);
+      cell.style.whiteSpace = 'nowrap';
+    }).catch(() => {});
+  }
+
+  async function openGeoWindow(ipA, ipB, a, b, km) {
+    const box = sideWindow('cl-geo-window', `Расстояние: ${km} км`, '<div class="cl-line" data-st>Загружаю…</div>');
+    const cls = 'ip';
+    const cards = await Promise.all([[ipA, a], [ipB, b]].map(async ([ip, geo]) => {
+      let info = geo.ipinfo;
+      if (!info) { try { info = await lookupIpInfo(ip); } catch (_) {} }
+      const rows = [['Страна', geo.country || info?.country], ['Регион', geo.region], ['Город', geo.city],
+        ['Провайдер', info?.as_name], ['Сеть', info?.asn]];
+      return `<div class="cl-line"><b class="${cls}">${esc(ip)}</b>${rows.filter(r => r[1]).map(([k, v]) => `<div>${k}: ${esc(v)}</div>`).join('')}</div>`;
+    }));
+    const st = box.querySelector('[data-st]');
+    if (st) st.outerHTML = cards.join('');
+  }
+
+  /* ---------- баны ---------- */
+  const SERVER_OPEN = { '601': '2025-04-25', '602': '2026-01-05', '603': '2026-12-25' };
+  const BAN_TYPE_RE = /^\s*\/?(s?ban|s?banoff|banip|banipoff|unban|unbanip|botban)\s*$|\/(s?ban|s?banoff|banip|banipoff|unban|unbanip|botban)\b/i;
+  const RENAME_TYPE_RE = /смен[аы]\s+(?:ника|никнейма)/i;
+  const emptyBans = () => ({ from: '', to: '', list: [], renames: [], ips: {}, twins: {} });
+  const banCache = {};
+  const banStore = server => banCache[server] || (banCache[server] = { ...emptyBans(), ...(GM_getValue('cl_bans3_' + server, null) || {}) });
+  const saveBans = server => GM_setValue('cl_bans3_' + server, banStore(server));
+
+  const NK = '([A-Za-z0-9]+_[A-Za-z0-9]+)(?:\\s*\\[[^\\]]*\\])?';
+  const BAN_VERB = '(?:забанил|заблокировал|разбанил|разблокировал|выдал\\s+(?:бан|блокировку)|снял\\s+(?:бан|блокировку)|/(?:sbanoff|banipoff|banoff|unbanip|unban|sban|banip|botban|ban)\\b)';
+  // Цель бана определяется только по явной конструкции: тому, кто банил, значок не ставится
+  function parseBan(row) {
+    const text = row.action;
+    if (RENAME_HINT.test(text) && !/бан|блокир/i.test(text)) {
+      const nicks = text.match(NICK_RE) || [];
+      return nicks.length >= 2 ? { kind: 'rename', t: row.time, old: nicks[nicks.length - 2], nick: nicks[nicks.length - 1] } : null;
+    }
+    let admin = '', nick = '';
+    let m = text.match(new RegExp(NK + '[^_]{0,25}?' + BAN_VERB + '[^_]{0,30}?' + NK, 'i'));
+    if (m) { admin = m[1]; nick = m[2]; }
+    else if ((m = text.match(new RegExp(NK + '\\s+(?:был\\s+)?(?:получила?\\s+(?:бан|блокировку)|забанен|заблокирован|разбанен|разблокирован)', 'i')))) {
+      nick = m[1];
+      admin = (text.match(new RegExp('(?:администратор(?:ом|а)?|от)\\s+' + NK, 'i')) || [])[1] || '';
+    } else return null;
+    if (nick === admin) return null;
+    return {
+      kind: /unban|разбан|разблокир|снял\s/i.test(text) ? 'unban' : 'ban', t: row.time, nick, admin,
+      lvl: (text.match(new RegExp(admin + '\\s*\\[(\\d{1,2})\\s*(?:lvl|лвл|ур)', 'i')) || [])[1] || '',
+      days: +((text.match(/(\d+)\s*(?:дней|дня|день|дн)/i) || [])[1] || 0),
+      reason: ((text.match(/причин[аеы]\s*:?\s*(.+)$/i) || [])[1] || '').slice(0, 160),
+      raw: text.slice(0, 260),
+    };
+  }
+  const RENAME_HINT = /(смен|измени)\S*.{0,25}ник/i;
+  function banStatus(store, ban) {
+    const lifted = store.list.find(x => x.kind === 'unban' && x.nick === ban.nick && x.t >= ban.t);
+    if (lifted) return 'снят';
+    const d = parseDT(ban.t);
+    if (ban.days && d && d.getTime() + ban.days * DAY_MS < Date.now()) return 'истёк';
+    return 'активен';
+  }
+  function aliasesOf(store, nick) {
+    const set = new Set([nick]);
+    for (let grew = true; grew;) {
+      grew = false;
+      store.renames.forEach(r => {
+        if (set.has(r.old) !== set.has(r.nick)) { set.add(r.old); set.add(r.nick); grew = true; }
+      });
+    }
+    return set;
+  }
+  const isPublicIp = ip => !/^(0\.|10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|255\.)/.test(ip);
+  // только из колонки IP, чтобы не брать посторонние цифры из текста
+  function ipsOf(row) {
+    const idx = colIdx();
+    return ((idx && idx.ip && row.cells[idx.ip - 1]) || row.full).match(IP_RE)?.filter(isPublicIp) || [];
+  }
+  const activeBans = (store, names) => store.list
+    .filter(b => b.kind === 'ban' && names.has(b.nick) && !names.has(b.admin) && banStatus(store, b) === 'активен')
+    .sort((a, b) => b.t.localeCompare(a.t));
+  function termText(days) {
+    if (!days) return 'не указано';
+    const y = Math.floor(days / 365), mo = Math.floor(days % 365 / 30), d = days % 365 % 30;
+    const long = [y && `${y} ${plural(y, ['год', 'года', 'лет'])}`, mo && `${mo} мес.`, d && `${d} дн.`].filter(Boolean).join(' ');
+    return days >= 30 ? `${days} (${long})` : String(days);
+  }
+  function banHtml(ban) {
+    const pos = ban.lvl ? `${ban.lvl} лвл` : (allAdmins().find(p => p[0] === ban.admin) || [])[2];
+    return `<div><span>Забанил:</span> <b>${esc(ban.admin || 'не указано')}</b>${pos ? ` <i>[${esc(pos)}]</i>` : ''}</div>
+      <div><span>Причина:</span> ${esc(ban.reason || 'не указана')}</div>
+      <div><span>Кол-во дней:</span> ${esc(termText(ban.days))}</div>`;
+  }
+  const tipBox = document.createElement('div');
+  tipBox.id = 'cl-bantip';
+  function attachTip(el, html) {
+    el.addEventListener('mouseenter', () => {
+      if (!tipBox.isConnected) ui.appendChild(tipBox);
+      tipBox.innerHTML = html;
+      const r = el.getBoundingClientRect();
+      tipBox.classList.add('show');
+      tipBox.style.left = Math.max(8, Math.min(r.left, innerWidth - tipBox.offsetWidth - 8)) + 'px';
+      tipBox.style.top = (r.bottom + tipBox.offsetHeight + 12 > innerHeight ? r.top - tipBox.offsetHeight - 8 : r.bottom + 8) + 'px';
+    });
+    el.addEventListener('mouseleave', () => tipBox.classList.remove('show'));
+  }
+  // Совпадение IP перепроверяется по логам обоих аккаунтов до того, как показать значок
+  let twinChain = Promise.resolve();
+  const twinQueued = new Set();
+  function verifyTwin(server, nick, other) {
+    const key = `${nick}|${other}`;
+    if (twinQueued.has(key) || twinQueued.size >= 40) return;
+    twinQueued.add(key);
+    twinChain = twinChain.then(async () => {
+      if (!working()) return;
+      const store = banStore(server), now = fmtSite(new Date()), floor = fmtSite(new Date(Date.now() - 365 * DAY_MS));
+      const wait = () => new Promise(r => setTimeout(r, Math.max(6000, cdSec() * 1000)));
+      const load = async q => { await wait(); return fetchRows(server, { q: { min_period: floor, max_period: now, limit: '1000', ...q } }); };
+      const own = async n => new Set((await load({ player: n })).filter(r => whoOf(r.action) === n).flatMap(ipsOf));
+      const a = await own(nick), b = await own(other);
+      let ips = [...a].filter(ip => b.has(ip));
+      const ipField = document.querySelector('form input[name*="ip" i]')?.name;
+      const users = {};
+      if (ipField) for (const ip of ips.slice(0, 3)) {
+        users[ip] = new Set((await load({ [ipField]: ip })).map(r => whoOf(r.action)).filter(n => n !== '?')).size;
+      }
+      // адрес, которым пользуются многие, - общая сеть провайдера, это не доказательство
+      ips = ips.filter(ip => !(users[ip] > 4));
+      store.twins[key] = { ok: ips.length > 0, ips, users, renamed: aliasesOf(store, nick).has(other), at: now };
+      saveBans(server);
+      syncSite(false);
+    }).catch(e => { twinQueued.delete(key); console.warn('[CustomLogs] проверка IP:', e.message); });
+  }
+  function banMark(store, nick, ips) {
+    if (!store.list.length) return null;
+    const names = aliasesOf(store, nick);
+    let ban = activeBans(store, names)[0], html = '', icon = '⛔';
+    if (ban) html = banHtml(ban);
+    else {
+      const server = String(getAcc()?.server || '');
+      for (const other of Object.keys(store.ips)) {
+        if (names.has(other) || !store.ips[other].some(ip => ips.includes(ip))) continue;
+        const b = activeBans(store, aliasesOf(store, other))[0];
+        if (!b || b.admin === nick) continue;
+        const v = store.twins[`${nick}|${other}`];
+        if (!v) { verifyTwin(server, nick, other); continue; }
+        if (!v.ok) continue;
+        ban = b; icon = '⚠️';
+        html = `<div class="warn">Общий IP с забаненным ${esc(other)}</div>
+          <div><span>Проверено:</span> логи обоих аккаунтов, совпало адресов: ${v.ips.length}</div>
+          ${v.ips.slice(0, 3).map(ip => `<div>${esc(ip)}${v.users[ip] ? ` <i>(аккаунтов на IP: ${v.users[ip]})</i>` : ''}</div>`).join('')}
+          <div><span>Связь по сменам ника:</span> ${v.renamed ? 'есть' : 'нет'}</div><hr>${banHtml(b)}
+          <div><i>Общий IP ещё не доказывает, что это один человек.</i></div>`;
+        break;
+      }
+    }
+    if (!ban) return null;
+    const el = mk('span', 'cl-ban-mark', icon);
+    el.style.cssText = BAN_ICON_CSS;
+    attachTip(el, html);
+    return el;
+  }
+
+  async function fetchRows(server, params) {
+    const p = new URLSearchParams({ server_number: siteServer(server), sort: 'desc', ...params.q });
+    (params.types || []).forEach(t => p.append('type[]', t));
+    const res = await fetch(`${location.pathname}?${p}`, { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+    return [...doc.querySelectorAll('table tbody tr')].filter(tr => tr.children.length > 1).map(tr => ({
+      time: tr.children[0].textContent.trim(),
+      action: tr.children[1].textContent.replace(/\s+/g, ' ').trim(),
+      full: [...tr.children].map(c => c.textContent).join(' ').replace(/\s+/g, ' ').trim(),
+      cells: [...tr.children].map(c => c.textContent.replace(/\s+/g, ' ').trim()),
+    }));
+  }
+  const banTypes = () => typeOpts.filter(o => BAN_TYPE_RE.test(o.label) || BAN_TYPE_RE.test(o.value) || RENAME_TYPE_RE.test(o.label)).map(o => o.value);
+  let banBusy = false, banManual = false;
+  // Идём окнами по 30 дней: сайт не любит большие диапазоны
+  async function collectBans(server, from, to, progress) {
+    const types = banTypes();
+    if (!types.length) throw new Error('на этой странице не найдены типы /ban в фильтре сайта');
+    const store = banStore(server);
+    const found = [];
+    let hi = to;
+    while (hi > from) {
+      let lo = addSec(hi, -30 * 86400);
+      if (lo < from) lo = from;
+      let cursor = hi;
+      for (;;) {
+        progress?.(`Проверяю ${lo.slice(0, 10)} - ${cursor.slice(0, 10)}…`);
+        // ручная проверка идёт первой, фоновая ждёт
+        while (!progress && banManual) await new Promise(r => setTimeout(r, 1000));
+        if (!working()) throw new Error('нужно войти в аккаунт');
+        let rows;
+        try { rows = await fetchRows(server, { q: { min_period: lo, max_period: cursor, limit: '500' }, types }); }
+        catch (e) { throw new Error(`сайт не отдал период (${e.message}). Диапазон слишком большой или лимит запросов - уменьшите даты или повторите позже`); }
+        rows.forEach(row => {
+          const rec = parseBan(row);
+          if (!rec) return;
+          found.push(rec);
+          const list = rec.kind === 'rename' ? store.renames : store.list;
+          if (!list.some(x => x.t === rec.t && x.nick === rec.nick && x.kind === rec.kind)) list.push(rec);
+        });
+        saveBans(server);
+        await new Promise(r => setTimeout(r, Math.max(5000, cdSec() * 1000)));
+        if (rows.length < 500) break;
+        const oldest = rows[rows.length - 1].time;
+        cursor = oldest === cursor ? addSec(oldest, -1) : oldest;
+        if (cursor <= lo) break;
+      }
+      hi = lo;
+    }
+    return found;
+  }
+  // Тихое накопление: сначала новое с прошлого раза, потом догружаем год назад по окну
+  async function startBanSync() {
+    if (banBusy || !working() || !typeOpts.length) return;
+    const server = String(getAcc()?.server || '');
+    if (!server) return;
+    banBusy = true;
+    try {
+      const store = banStore(server);
+      const now = fmtSite(new Date());
+      let floor = fmtSite(new Date(Date.now() - 365 * DAY_MS));
+      if (SERVER_OPEN[server] && `${SERVER_OPEN[server]} 00:00:00` > floor) floor = `${SERVER_OPEN[server]} 00:00:00`;
+      if (floor >= now) return;
+      if (store.to) { await collectBans(server, store.to, now); store.to = now; }
+      else { store.to = store.from = now; }
+      while (store.from > floor) {
+        let lo = addSec(store.from, -30 * 86400);
+        if (lo < floor) lo = floor;
+        await collectBans(server, lo, store.from);
+        store.from = lo;
+        saveBans(server);
+        syncSite(false);
+      }
+      // IP забаненных - понемногу, для поиска твинков
+      const names = [...new Set(store.list.filter(b => b.kind === 'ban').map(b => b.nick))].filter(n => !store.ips[n]).slice(0, 100);
+      for (const nick of names) {
+        while (banManual) await new Promise(r => setTimeout(r, 1000));
+        const rows = await fetchRows(server, { q: { player: nick, min_period: floor, max_period: now, limit: '100' } });
+        store.ips[nick] = [...new Set(rows.filter(r => whoOf(r.action) === nick).flatMap(ipsOf))];
+        saveBans(server);
+        await new Promise(r => setTimeout(r, Math.max(7000, cdSec() * 1000)));
+      }
+    } catch (e) {
+      console.warn('[CustomLogs] баны:', e.message);
+    } finally { banBusy = false; syncSite(false); }
+  }
+
+  /* ---------- отдельные окна ---------- */
+  function sideWindow(id, title, html) {
+    let box = q('#' + id);
+    if (!box) {
+      box = document.createElement('div');
+      box.id = id;
+      box.className = 'cl-float';
+      ui.appendChild(box);
+      box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-x]')) box.classList.remove('open'); });
+    }
+    box.innerHTML = `<div class="cl-garbage-card"><div class="cl-garbage-head"><b>${esc(title)}</b><button type="button" data-x>✕</button></div>${html}</div>`;
+    box.classList.add('open');
+    return box;
+  }
+  function openBanWindow() {
+    if (!working()) return;
+    const now = new Date();
+    const box = sideWindow('cl-ban-window', 'Баны за период',
+      `<div class="cl-dates"><label>С<input type="date" id="cl-ban-from" value="${dayKey(new Date(now - 7 * DAY_MS))}"></label><label>По<input type="date" id="cl-ban-to" value="${dayKey(now)}"></label></div>
+       <button type="button" class="cl-wide" id="cl-ban-go">Проверить</button><div id="cl-ban-out"></div>`);
+    box.querySelector('#cl-ban-go').onclick = async () => {
+      const out = box.querySelector('#cl-ban-out');
+      const a = box.querySelector('#cl-ban-from').value, b = box.querySelector('#cl-ban-to').value;
+      if (!a || !b || a > b) { out.textContent = 'Проверьте даты'; return; }
+      if (banManual) return;
+      banManual = true;
+      const server = String(getAcc().server);
+      const from = `${a} 00:00:00`, to = `${b} 23:59:59`;
+      try {
+        const found = await collectBans(server, from, to, text => { out.textContent = text; });
+        const store = banStore(server);
+        const rows = found.filter(x => x.kind === 'ban').map(x => ({
+          t: x.t, who: x.nick,
+          a: `${x.nick} | ${banStatus(store, x)} | кто: ${x.admin || '?'} | дней: ${x.days || '?'} | причина: ${x.reason || '?'}`,
+        }));
+        const job = makeJob('bans', `Баны ${a} - ${b}`, { typeLabel: 'Баны' }, from, to);
+        Object.assign(job, { rows, scanned: found.length, done: true });
+        setCfg('jobs', [job, ...cfg('jobs')].slice(0, JOBS_CAP));
+        renderLogs();
+        out.innerHTML = rows.length ? rows.map(r => `<div class="cl-line">${esc(r.t)} · ${esc(r.a)}</div>`).join('') : 'Банов за период нет';
+        notify('⛔ Проверка банов готова', `Найдено: ${rows.length}. Файл в «Логировании».`);
+      } catch (e) { out.textContent = e.message; }
+      finally { banManual = false; syncSite(false); }
+    };
+  }
+  async function openAccountWindow(nick) {
+    const box = sideWindow('cl-account-window', nick, '<div class="cl-line" data-st>Собираю данные…</div>');
+    const st = text => { const el = box.querySelector('[data-st]'); if (el) el.textContent = text; };
+    const server = String(getAcc()?.server || '');
+    const now = fmtSite(new Date()), floor = fmtSite(new Date(Date.now() - 365 * DAY_MS));
+    const wait = () => new Promise(r => setTimeout(r, Math.max(5000, cdSec() * 1000)));
+    const typesBy = re => typeOpts.filter(o => re.test(o.label)).map(o => o.value);
+    const load = (player, types) => fetchRows(server, { q: { player, min_period: floor, max_period: now, limit: '1000' }, types });
+    const names = [nick], renames = [], rows = new Map();
+    const add = list => list.forEach(r => rows.set(r.full, r));
+    try {
+      const renameTypes = typesBy(RENAME_TYPE_RE);
+      // история ников: идём по цепочке переименований
+      if (renameTypes.length) for (let i = 0; i < names.length && i < 6; i++) {
+        st(`История ников: ${names[i]}…`);
+        (await load(names[i], renameTypes)).forEach(r => {
+          const found = r.action.match(NICK_RE) || [];
+          if (found.length < 2) return;
+          const [from, to] = found.slice(-2);
+          if (from !== names[i] && to !== names[i]) return;
+          if (!renames.some(x => x.t === r.time && x.from === from)) renames.push({ t: r.time, from, to });
+          [from, to].forEach(n => { if (!names.includes(n)) names.push(n); });
+        });
+        await wait();
+      }
+      const extra = typesBy(/регистрац|авторизац|банк|налич|почт|email|vk|telegram|уровень|донат|транспорт|\/(?:s?ban|banoff|unban|warn|mute|jail)/i);
+      for (const n of names.slice(0, 4)) {
+        st(`Логи игрока ${n}…`);
+        add(await load(n));
+        await wait();
+        if (extra.length) { add(await load(n, extra)); await wait(); }
+      }
+    } catch (e) { return st('Не удалось получить логи: ' + e.message); }
+    const set = new Set(names);
+    const own = [...rows.values()].filter(r => set.has(whoOf(r.action))).sort((a, b) => b.time.localeCompare(a.time));
+    const text = own.map(r => r.action).join('\n');
+    const uniq = re => [...new Set([...text.matchAll(re)].map(m => (m[1] || m[0]).trim()))].slice(0, 12).join(', ');
+    const last = re => { for (const r of own) { const m = r.action.match(re); if (m) return `${m[1]} (${r.time.slice(0, 10)})`; } return ''; };
+    const store = banStore(server), idx = colIdx();
+    const parsed = [...rows.values()].map(parseBan).filter(x => x && x.kind !== 'rename');
+    const all = { list: [...store.list, ...parsed], renames: [] };
+    const bans = [...new Map(all.list.filter(b => b.kind === 'ban' && set.has(b.nick) && !set.has(b.admin)).map(b => [b.t + b.nick, b])).values()];
+    const given = new Set(all.list.filter(b => b.kind === 'ban' && set.has(b.admin)).map(b => b.t + b.nick)).size;
+    const position = (allAdmins().find(p => set.has(p[0])) || [])[2] || '';
+    const ipCount = {};
+    own.forEach(r => new Set(ipsOf(r)).forEach(ip => { ipCount[ip] = (ipCount[ip] || 0) + 1; }));
+    const ips = Object.entries(ipCount).sort((a, b) => b[1] - a[1]).slice(0, 12);
+    const row = (k, v) => `<div class="ac-row"><span>${k}</span><b>${esc(v || 'нет в логах')}</b></div>`;
+    const sec = (title, body) => `<div class="ac-sec"><h4>${title}</h4>${body}</div>`;
+    box.querySelector('.cl-garbage-card').classList.add('ac-card');
+    box.querySelector('[data-st]').outerHTML =
+      sec('Аккаунт', row('Уровень', last(/(?:уровень|уровня|lvl)\D{0,4}(\d{1,3})/i))
+        + row('Должность', position) + row('Прошлые ники', names.slice(1).join(', '))
+        + renames.map(x => `<div class="ac-note">${esc(x.t.slice(0, 10))}: ${esc(x.from)} → ${esc(x.to)}</div>`).join(''))
+      + sec('Деньги', row('Наличные', last(/наличн\S*\D{0,6}(\d[\d .,]*)/i)) + row('Банк', last(/(?:в банке|на банковск\S+ сч\S+|банк)\s*:\s*(\d[\d .,]*)/i))
+        + row('Колонка «Данные»', idx && idx.money ? (own.map(r => r.cells[idx.money - 1]).find(Boolean) || '') : ''))
+      + sec('Контакты', row('Почта', uniq(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)) + row('VK', uniq(/(?:https?:\/\/)?vk\.(?:com|ru)\/[\w.]+/gi)) + row('Telegram', uniq(/(?:t\.me\/|telegram\s*:?\s*@?)(\w{4,})/gi)))
+      + sec('IP адреса', ips.map(([ip, n]) => row(ip, `строк: ${n}`)).join('') || row('IP', ''))
+      + sec('Имущество', row('Транспорт', uniq(new RegExp(`(?:${BRANDS.map(escRe).join('|')})(?:\\s+[\\w-]+)?`, 'gi'))))
+      + sec('Наказания', (bans.map(b => `<div class="ac-ban ${banStatus(all, b) === 'активен' ? 'on' : ''}"><em>${esc(b.t.slice(0, 10))} · ${banStatus(all, b)}</em>${banHtml(b)}</div>`).join('') || row('Баны', 'не найдены'))
+        + (given ? row('Сам выдал банов', String(given)) : ''))
+      + `<div class="ac-note">Просмотрено строк игрока: ${own.length}, период: год</div>`;
+  }
+
+  if (!GM_getValue('cl_size_v2', false)) { setCfg('btnScale', 1.3); GM_setValue('cl_size_v2', true); }
   applyTheme();
   buildUI();
   installSeasonalDecor();
-  showReleaseCelebration();
+  if (isLogged()) showReleaseCelebration();
   applyBg();
   syncSite(true);
   applyLimit();
   refreshUpdate();
-  setTimeout(showUpdatePopupIfNeeded, 1500);
+  setTimeout(() => { if (isLogged()) showUpdatePopupIfNeeded(); }, 1500);
   setInterval(spawnComet, 20000);
   migrateAccounts().then(() => {
     touchSeen();
-    if (isLogged()) reloadAdmins(false).then(() => resetHl());
+    if (isLogged()) { reloadAdmins(false).then(() => resetHl()); setTimeout(startBanSync, 4000); }
     if (isLogged() && !cfg('workStart')) setCfg('workStart', Date.now());
     syncSettingsUI();
     renderAuth();
@@ -4309,9 +5024,6 @@
     if (!isLogged()) openAuthModal();
   });
   setInterval(updateWorkTimer, 1000);
-  window.addEventListener('pagehide', () => {
-    try { sessionStorage.removeItem('cl_work_session_started'); } catch (_) {}
-  }, { once: true });
 
   // Предупреждение показывается только при первом запуске браузера. Автоматические приветствия отключены.
   if (freshBrowser && working()) setTimeout(showWarn, 600);
