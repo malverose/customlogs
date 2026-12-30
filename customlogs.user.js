@@ -13,8 +13,8 @@
 // @connect      ipinfo.io
 // @connect      api.ipinfo.io
 // @run-at       document-end
-// @updateURL    https://raw.githubusercontent.com/customkaa/customlogs/main/customlogs.user.js
-// @downloadURL  https://raw.githubusercontent.com/customkaa/customlogs/main/customlogs.user.js
+// @updateURL    https://raw.githubusercontent.com/malverose/customlogs/main/customlogs.user.js
+// @downloadURL  https://raw.githubusercontent.com/malverose/customlogs/main/customlogs.user.js
 // ==/UserScript==
 
 (function () {
@@ -27,7 +27,7 @@
      ========================================================= */
   const VERSION = 'v6.7.0';
   const VERSION_NUM = '6.7.0';
-  const UPDATE_URL = 'https://raw.githubusercontent.com/customkaa/customlogs/main/customlogs.user.js';
+  const UPDATE_URL = 'https://raw.githubusercontent.com/malverose/customlogs/main/customlogs.user.js';
 
   const OWNER_NICK = 'custom';
   const OWNER_PASS = '22222';
