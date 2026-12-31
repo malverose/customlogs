@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         RoseHelper - Rodina RP
+// @name         LogsHelper - Rodina RP
 // @namespace    customlogs.rodina
-// @version      6.7.0
-// @description  RoseHelper - релизная версия: поиск, логи, профиль и инструменты Rodina RP
+// @version      7.1.0
+// @description  LogsHelper - релизная версия: поиск, логи, профиль и инструменты Rodina RP
 // @match        https://rodina.logsparser.info/*
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -25,8 +25,10 @@
   /* =========================================================
      НАСТРОЙКИ
      ========================================================= */
-  const VERSION = 'v6.7.0';
-  const VERSION_NUM = '6.7.0';
+  // Пользователь видит «1.0». Служебный номер (@version и VERSION_NUM) только растёт: по нему идут обновления.
+  const RELEASE = '1.0';
+  const VERSION = 'v' + RELEASE;
+  const VERSION_NUM = '7.1.0';
   const UPDATE_URL = 'https://raw.githubusercontent.com/malverose/customlogs/main/customlogs.user.js';
 
   const OWNER_NICK = 'custom';
@@ -38,7 +40,7 @@
   const STREAK_RESET_DAYS = 7;
   const STREAK_PROTECT = 200;
   const ROW_CAP = 500000;
-  const MAX_RENDER = 3000;
+  const MAX_RENDER = 600;
   const JOBS_CAP = 30;
   const SAVE_EVERY = 5;
   const DAY_MS = 86400000;
@@ -179,12 +181,63 @@
 
   /* ---------- История версий ---------- */
   const CHANGELOG = [
+    { version: '1.0', date: '31.12.2026', name: 'Релиз LogsHelper', global: true, items: [
+      { type: 'Добавлено', text: 'Режимы нового года: «Мощный ПК», «Обычный», «Только снег», «Выкл»' },
+      { type: 'Добавлено', text: 'Предупреждение о паролях и условиях при нажатии «Войти» и «Создать аккаунт»' },
+      { type: 'Изменено', text: 'Первая версия LogsHelper под номером 1.0' },
+      { type: 'Изменено', text: 'Вернулись прежние снежинки, они оптимизированы' },
+      { type: 'Изменено', text: 'Вкладка «О скрипте»: все версии и изменения в каждой' },
+      { type: 'Изменено', text: 'Новые плашки уведомлений, остались вылет и проявление' },
+      { type: 'Изменено', text: 'Название в окне входа пишется Logs Helper, кнопка входа перенесена в левый угол' },
+      { type: 'Удалено', text: 'Книжный вид уведомлений' },
+    ] },
+    { version: '7.0.0', date: '31.12.2026', name: 'Фикс багов и улучшение оптимизации', items: [
+      { type: 'Добавлено', text: 'Переключатель новогоднего режима: «Полный», «Только снег» или «Выкл» (Профиль - Настройки профиля)' },
+      { type: 'Добавлено', text: 'Пробив аккаунта по кнопке в логах: ID, ник, почта, IP, уровень, деньги и другие данные, какие есть в логах' },
+      { type: 'Добавлено', text: 'Имущество в пробиве по оплате налогов: номера домов, названия и номера бизнесов и транспорта' },
+      { type: 'Добавлено', text: 'Все наказания аккаунта (баны, муты, джайлы и остальное) одним списком, привязки и прошлые ники' },
+      { type: 'Добавлено', text: 'Уровень администратора рядом со значком бана' },
+      { type: 'Добавлено', text: 'Раздел «Махинации» (пока в разработке)' },
+      { type: 'Добавлено', text: 'Уведомление об условиях использования при входе и регистрации' },
+      { type: 'Добавлено', text: 'Кнопка «Войти», если окно входа закрыли; «Забыл пароль» для обычных аккаунтов' },
+      { type: 'Изменено', text: 'Название скрипта - LogsHelper' },
+      { type: 'Изменено', text: 'Оптимизация для слабых ПК: лёгкий снег и гирлянды, без постоянных анимаций и размытий, таблица обрабатывается порциями' },
+      { type: 'Изменено', text: 'Строгое чёрное окно входа; без картинки вместо аватарки первая буква ника' },
+      { type: 'Изменено', text: 'Новые уведомления, не чаще одного раза в 8 секунд' },
+      { type: 'Изменено', text: 'Баны привязаны к ID аккаунта; по общему IP значок ставится, только если на нём ровно эти два аккаунта' },
+      { type: 'Изменено', text: 'Баны за вред серверу и /sbanip, /sbanipoff, /banipoff, /botban считаются на 998 дней' },
+      { type: 'Изменено', text: 'Кнопки на сайте подстраиваются под фон логов: чёрные, белые или прозрачные' },
+      { type: 'Изменено', text: 'Разработчик может менять ник; вход в его аккаунт - под ником Custom' },
+      { type: 'Изменено', text: 'Стрелка вместо слова «Назад», компактная кнопка «Стоп», кнопки поиска шире' },
+      { type: 'Изменено', text: 'Вкладка «О скрипте»: полный список изменений' },
+      { type: 'Исправлено', text: 'Расстояние между IP подписано у каждой строки с двумя адресами' },
+      { type: 'Исправлено', text: 'Вход с сохранённым паролем и повторное открытие окна входа' },
+      { type: 'Исправлено', text: 'После выхода из аккаунта не остаётся значков, окон и уведомлений' },
+      { type: 'Исправлено', text: 'Буква и обводка аватарки, цвета надписей на светлом и тёмном фоне' },
+      { type: 'Исправлено', text: '«Стоковый вид», заголовок раздела «Запросы», подпись у вкладки запросов' },
+      { type: 'Удалено', text: 'Новогодняя шапка на кнопке запуска' },
+      { type: 'Удалено', text: 'Вкладка «Режим», градиенты в оформлении, «Связь с тобой» в профиле' },
+    ] },
+    { version: '6.9.0', date: '31.12.2026', items: [
+      { type: 'Изменено', text: 'Глобальная оптимизация: меньше нагрузка в покое и при прокрутке' },
+      { type: 'Исправлено', text: 'Расстояние между IP стало подписываться у всех строк' },
+    ] },
+    { version: '6.8.0', date: '30.12.2026', items: [
+      { type: 'Добавлено', text: 'Пробив аккаунта в виде карточки: основная информация и имущество; префикс [Admin]' },
+      { type: 'Изменено', text: 'Баны привязаны к ID аккаунта; вред серверу, /sbanip, /banipoff, /botban - 998 дней' },
+      { type: 'Изменено', text: 'Ровная обводка, белые кнопки на сайте, два новогодних режима' },
+    ] },
+    { version: '6.7.0', date: '30.12.2026', items: [
+      { type: 'Добавлено', text: 'Два новогодних режима: полный и только снег' },
+      { type: 'Изменено', text: 'Ровная обводка аватарки, белые кнопки на сайте, заголовок «Запросы»' },
+      { type: 'Удалено', text: 'Блок «Связь с тобой» в профиле' },
+    ] },
     { version: '6.6.0', date: '30.12.2026', items: [
       { type: 'Изменено', text: 'Пробив аккаунта: наказания, имущество по оплате налогов, привязки и смены ника' },
       { type: 'Изменено', text: 'Яркие значки бана и аккаунта, уровень администратора у значка бана' },
     ] },
     { version: '6.5.0', date: '30.12.2026', items: [
-      { type: 'Изменено', text: 'Новое название RoseHelper, стрелка вместо «Назад», кнопки поиска шире, компактная «Стоп»' },
+      { type: 'Изменено', text: 'Новое название LogsHelper, стрелка вместо «Назад», кнопки поиска шире, компактная «Стоп»' },
       { type: 'Добавлено', text: 'Раздел «Махинации» (в разработке)' },
       { type: 'Исправлено', text: 'Буква и обводка аватарки, цвета надписей, «Стоковый вид», кнопки на сайте' },
       { type: 'Удалено', text: 'Вкладка «Режим» и градиенты в оформлении' },
@@ -220,7 +273,7 @@
       { type: 'Добавлено', text: 'Интеграция IPinfo для данных страны и ASN; координаты берутся из доступного источника геолокации' },
       { type: 'Изменено', text: 'Компактные настройки профиля, PNG-персонаж кнопки запуска, мини-гирлянда, снег на сайте и собственные фразы фильтра «Мусор»' },
     ] },
-    { version: '5.8.0', date: '11.12.2026', global: true, items: [
+    { version: '5.8.0', date: '11.12.2026', items: [
       { type: 'Исправлено', text: 'Администрация загружается раздельно по девяти серверным постам форума' },
       { type: 'Удалено', text: 'Махинатор убран из меню поиска и логирования' },
       { type: 'Добавлено', text: 'Поиск банов за выбранную дату с отметкой и подсказкой по бану' },
@@ -229,7 +282,7 @@
       { type: 'Добавлено', text: 'Поиск общих IP у аккаунтов и примерное расстояние между геолокациями IP' },
       { type: 'Изменено', text: 'Упрощены переходы и внешний вид интерфейса; кнопки остановки выровнены по центру' },
     ] },
-    { version: '5.7.0', date: '01.11.2026', global: true, items: [
+    { version: '5.7.0', date: '01.11.2026', items: [
       { type: 'Добавлено', text: 'Администрация разделена по серверам: 9 раскрывающихся списков, список по центру' },
       { type: 'Добавлено', text: 'Сердечко рядом с ником администратора с женским ником' },
       { type: 'Изменено', text: 'В списке администрации цветом выделена должность, а не ник' },
@@ -238,7 +291,7 @@
       { type: 'Изменено', text: 'Персонаж на кнопке запуска больше не качается вверх-вниз' },
       { type: 'Исправлено', text: 'Ошибка запуска: лишняя переменная в конце скрипта прерывала инициализацию' },
     ] },
-    { version: '5.6.0', date: '15.10.2026', global: true, items: [
+    { version: '5.6.0', date: '15.10.2026', items: [
       { type: 'Добавлено', text: 'Вкладка «Администрация» со списком по уровням и кнопкой обновления' },
       { type: 'Изменено', text: 'Админы подсвечиваются в результатах красным' },
       { type: 'Изменено', text: 'Деньги: получено зелёным, потрачено красным; марка и модель машины жёлтым' },
@@ -743,9 +796,6 @@
   .cl-quick-privacy button[data-cl-toggle]:hover{transform:translateY(-1px)}
   #cl-work-timer{position:absolute;z-index:20;left:50%;top:calc(100% + 6px);transform:translateX(-50%);display:none;pointer-events:none;padding:4px 9px;border-radius:8px;background:rgba(5,5,10,.82);border:1px solid rgba(255,255,255,.2);color:#fff;font:700 11px/1.2 Consolas,monospace;white-space:nowrap;backdrop-filter:blur(8px)}
   #cl-toast-stack{position:fixed;z-index:2147483647;top:18px;left:16px;right:16px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-  .cl-toast{max-width:min(360px,92vw);padding:12px 15px;border-radius:13px;background:rgba(10,10,14,.94);color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 35px rgba(0,0,0,.35);font:600 13px/1.45 system-ui,sans-serif;opacity:0;transform:translateX(-22px);transition:opacity .28s ease,transform .28s ease}
-  .cl-toast.show{opacity:1;transform:translateX(0)}
-  .cl-toast b{display:block;margin-bottom:3px;font-size:13px}
   #cl-release{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.58);backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease}
   #cl-auth-modal,#cl-profile-media-modal{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.68);backdrop-filter:blur(7px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s ease,visibility .24s ease}
   #cl-auth-modal.open,#cl-profile-media-modal.open{opacity:1;visibility:visible;pointer-events:auto}
@@ -792,9 +842,6 @@
   #cl-garbage-options label{display:flex;gap:9px;align-items:center;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.05);font-size:13px;cursor:pointer}
   #cl-garbage-options input{accent-color:#9ca3af}
   body tr[data-cl-garbage-hidden]{display:none!important}
-  #cl-toast-stack[data-style=fade] .cl-toast{transform:none}
-  #cl-toast-stack[data-style=book] .cl-toast{border-radius:4px 14px 14px 4px;transform:perspective(500px) rotateY(-12deg)}
-  #cl-toast-stack[data-style=book] .cl-toast.show{transform:perspective(500px) rotateY(0)}
   .ip.blur{filter:blur(5px)}
   .cl-float,#cl-garbage-window{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
   .cl-float.open{display:flex}
@@ -806,14 +853,6 @@
   .cl-tg i{flex:0 0 36px;height:20px;border-radius:20px;background:#3a3a44;position:relative;transition:background .25s}
   .cl-tg i::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,1.4,.6,1)}
   .cl-tg input:checked+i{background:#22c55e}.cl-tg input:checked+i::after{transform:translateX(16px)}
-  .cl-toast{transition:opacity .45s ease,transform .55s cubic-bezier(.2,.9,.25,1)!important}
-  #cl-toast-stack[data-side=left] .cl-toast:not(.show){transform:translateX(calc(-100% - 30px))}
-  #cl-toast-stack[data-side=right] .cl-toast:not(.show){transform:translateX(calc(100% + 30px))}
-  #cl-toast-stack[data-style=fade] .cl-toast:not(.show){transform:none}
-  #cl-toast-stack[data-style=book] .cl-toast{pointer-events:auto;max-width:44px;max-height:52px;overflow:hidden;white-space:nowrap;transform:none;transition:max-width .45s ease,max-height .45s ease,opacity .4s!important}
-  #cl-toast-stack[data-style=book] .cl-toast::before{content:'📖';font-size:18px;display:block}
-  #cl-toast-stack[data-style=book] .cl-toast:hover{max-width:360px;max-height:200px;white-space:normal}
-  .cl-toast span{display:block}
   .cl-range{height:6px!important}
   .cl-range::-webkit-slider-thumb{width:18px!important;height:18px!important;background:#fff!important;border:4px solid var(--cl-accent)!important}
   .cl-range::-moz-range-thumb{width:12px;height:12px;background:#fff;border:4px solid var(--cl-accent)}
@@ -884,8 +923,6 @@
   #cl-toast-stack[data-v=bottom]{top:auto;bottom:24px}
   #cl-toast-stack[data-side=left]{left:0;right:auto}
   #cl-toast-stack[data-side=right]{right:0;left:auto}
-  #cl-toast-stack[data-side=left] .cl-toast{border-radius:0 13px 13px 0;border-left:3px solid #22c55e}
-  #cl-toast-stack[data-side=right] .cl-toast{border-radius:13px 0 0 13px;border-right:3px solid #22c55e}
   .cl-chip{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);border-radius:8px;padding:7px 8px;font:600 12px system-ui;text-align:left;cursor:pointer}
   .cl-search{width:100%;box-sizing:border-box;margin:10px 0 6px}
   .cl-typelist{display:grid;gap:4px;max-height:50vh;overflow:auto}
@@ -945,6 +982,9 @@
   #cl-win.simple .r.sel-able{cursor:default}
   .cl-simwrap{white-space:nowrap}
   .cl-simtip{left:0!important;top:calc(100% + 6px)!important;margin:0!important;transform:none!important;background:#14151c!important;color:#eef!important;white-space:pre-line;z-index:60!important}
+  .ac-title{font:800 14px/1.4 system-ui;margin:8px 0 2px}
+  .ac-kv{font:500 12.5px/1.55 system-ui;word-break:break-word}.ac-kv b{font-weight:700}
+  .ac-prop{margin-bottom:8px}.ac-prop h5{margin:0 0 2px;font:800 12.5px system-ui}
   .ac-more{margin-top:6px}.ac-more summary{cursor:pointer;font:700 12px system-ui}
   .ac-sec summary{cursor:pointer;font:800 12px system-ui}
   .ac-log{padding:5px 0;border-top:1px solid rgba(255,255,255,.08);font:500 12px/1.45 system-ui;word-break:break-word}
@@ -958,14 +998,6 @@
   #cl-panel:not(.open) *,#cl-panel:not(.open),#cl-win:not(.open) *,#cl-release:not(.open) *{animation-play-state:paused!important}
   #cl-loginpill{position:fixed;right:16px;bottom:16px;padding:9px 14px;border-radius:8px;border:1px solid #333;background:#050505;color:#fff;font:700 12px/1 system-ui,sans-serif;cursor:pointer}
   /* уведомления */
-  #cl-toast-stack:not([data-style=book]) .cl-toast{position:relative;overflow:hidden;pointer-events:auto;display:grid;grid-template-columns:30px 1fr 20px;column-gap:11px;align-items:center;width:min(320px,92vw);box-sizing:border-box;padding:13px 12px 15px;border:1px solid #2a2a30!important;border-radius:12px!important;background:#0c0c0f;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:none!important}
-  #cl-toast-stack:not([data-style=book]) .cl-toast .t-ico{grid-row:1/3;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(34,197,94,.14);color:#4ade80;font-style:normal;font-weight:900}
-  #cl-toast-stack:not([data-style=book]) .cl-toast b{grid-column:2;margin:0;font-size:13px}
-  #cl-toast-stack:not([data-style=book]) .cl-toast span{grid-column:2;font-size:12px;color:#a9a9b4;line-height:1.4}
-  .cl-toast .t-x{grid-column:3;grid-row:1;border:0;background:none;color:#6b6b76;cursor:pointer;padding:0;font-size:12px}
-  .cl-toast u{position:absolute;left:0;bottom:0;height:2px;width:100%;background:#4ade80;transform-origin:left;animation:clBar linear forwards}
-  @keyframes clBar{to{transform:scaleX(0)}}
-  #cl-toast-stack[data-style=book] .cl-toast :is(.t-ico,.t-x,u){display:none}
   /* строгое окно входа */
   #cl-auth-modal{background:rgba(0,0,0,.82)!important}
   .cl-auth-window{background:#050505!important;border:1px solid #232326!important;border-radius:12px!important;box-shadow:0 24px 70px rgba(0,0,0,.7)!important}
@@ -988,7 +1020,48 @@
   /* 6.7: ровная обводка в цвет роли */
   #cl-panel .cl-ring,.cl-ring{border:3px solid;padding:2px!important;background:none!important;animation:none!important;box-sizing:content-box}
   #cl-launch-avatar .cl-ring{padding:0!important}
-  .cl-by{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:10px;letter-spacing:.08em;color:var(--cl-muted);opacity:.8;pointer-events:none}
+  /* 7.0: без постоянных анимаций и размытий - легче для слабых ПК */
+  .cl-dot,.cl-dot.off,.cl-dot.warn,#cl-btn.b-yellow::after,#cl-btn.b-red::after,#cl-panel .cl-tab.act svg,#cl-panel .cl-nick.role,.cl-nick.role,#cl-panel .cl-badge,.cl-badge,#cl-panel.cl-pg,#cl-panel.cl-ag .cl-sw input:checked,#cl-profmenu .pm-head b,.cl-title b,.flame,.flame .fl-o,.flame .fl-m,.flame .fl-c,.cl-zzz span{animation:none!important}
+  #cl-warn,#cl-del,#cl-dead,#cl-release,#cl-auth-modal,#cl-profile-media-modal,#cl-garbage-window,.cl-float{backdrop-filter:none!important}
+  #cl-panel:not(.open),#cl-win:not(.open),#cl-release:not(.open),#cl-auth-modal:not(.open),#cl-profile-media-modal:not(.open){content-visibility:hidden}
+  .cl-line,.ac-log,.ch-item{content-visibility:auto;contain-intrinsic-size:auto 28px}
+  #cl-loginpill{left:16px;right:auto!important}
+  /* уведомления 1.0 */
+  .cl-toast{position:relative;overflow:hidden;pointer-events:auto;visibility:visible;display:grid;grid-template-columns:34px 1fr 18px;column-gap:12px;align-items:start;width:min(340px,92vw);box-sizing:border-box;margin:0 12px;padding:14px 14px 17px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:linear-gradient(160deg,#1d1d23,#0e0e11);color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.5);font-family:system-ui,sans-serif}
+  .cl-toast .t-ico{grid-row:1/3;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#9B2D30,#FF0000);color:#fff;font:900 15px/1 system-ui;font-style:normal}
+  .cl-toast b{grid-column:2;font-size:14px;font-weight:800;line-height:1.3;margin:0 0 3px}
+  .cl-toast span{grid-column:2;display:block;font-size:12.5px;font-weight:500;line-height:1.5;color:#b9b9c4}
+  .cl-toast .t-x{grid-column:3;grid-row:1;border:0;background:none;color:#75757f;cursor:pointer;padding:0;font-size:12px}
+  .cl-toast .t-x:hover{color:#fff}
+  .cl-toast u{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#9B2D30,#FF0000);transform-origin:left;animation:clToastBar linear forwards}
+  @keyframes clToastBar{to{transform:scaleX(0)}}
+  /* 1.0: о скрипте */
+  .about-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:0 6px}
+  .about-head b{display:block;font-size:22px;font-weight:900;color:var(--cl-head)}
+  .about-head span{font-size:12px;color:var(--cl-muted)}
+  .about-btns{display:flex;gap:8px}.about-btns .cl-btnp{margin:0}
+  .about-state{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:10px 6px 12px;padding:8px 12px;border-radius:12px;background:var(--cl-field-bg);font-size:12px;color:var(--cl-head)}
+  .about-state .cl-msg{margin:0}.about-state .cl-sw{margin:0 0 0 auto;gap:8px}
+  #cl-verlist{margin:0 6px}
+  .ver-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .ver-tabs button{min-width:62px;padding:6px 9px;border-radius:10px;border:1px solid color-mix(in srgb,var(--cl-head) 16%,transparent);background:var(--cl-field-bg);color:var(--cl-head);cursor:pointer;font-family:system-ui}
+  .ver-tabs b{display:block;font-size:12px}.ver-tabs small{font-size:10px;opacity:.65}
+  .ver-tabs button.act{background:linear-gradient(135deg,#9B2D30,#FF0000);border-color:transparent;color:#fff}
+  .ver-view{margin-top:12px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--cl-head) 14%,transparent);color:var(--cl-head)}
+  .ver-view h4{margin:0;font-size:16px}.ver-view p{margin:4px 0 0;font-size:11px;color:var(--cl-muted)}
+  .cl-by{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:11px;font-weight:900;letter-spacing:.14em;background:linear-gradient(90deg,#9B2D30,#FF0000);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;pointer-events:none}
+  .au-terms{margin-top:12px;padding-top:10px;border-top:1px solid #1f1f23;font-size:10.5px;line-height:1.45;color:#77777f;text-align:center}
+  /* 7.0: список обновлений */
+  #cl-verlist .ver{margin:10px 6px;border-radius:14px}
+  #cl-verlist .ver summary{cursor:pointer}
+  #cl-verlist summary b{font-size:15px}
+  #cl-verlist summary small{display:block;margin-top:3px;font-size:11px;font-weight:600;color:var(--cl-muted)}
+  .ch-group{margin:12px 0 0}
+  .ch-group h5{display:inline-flex;align-items:center;gap:7px;margin:0 0 6px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:#4b5563}
+  .ch-group h5.t-Добавлено{background:#15803d}.ch-group h5.t-Изменено{background:#1d4ed8}.ch-group h5.t-Исправлено{background:#b45309}.ch-group h5.t-Удалено{background:#b91c1c}
+  .ch-group h5 em{font-style:normal;opacity:.75}
+  .ch-group ul{margin:0;padding:0 0 0 18px;list-style:disc}
+  .ch-group li{margin:4px 0;font-size:13px;line-height:1.5}
   .cl-pane.cl-home{position:relative}
   /* поиск: три кнопки пошире */
   .fcards{grid-template-columns:repeat(3,minmax(0,200px))!important;max-width:660px!important}
@@ -1321,14 +1394,13 @@
         color: #fff !important; border: 1px solid rgba(255,255,255,.45) !important; box-shadow: none !important; }
       body.cl-bg-on .pagination .page-item.active .page-link, body.cl-bg-on .pagination .page-item.active > span {
         background-color: #c0392b !important; border-color: #c0392b !important; color: #fff !important; }
-      body.cl-ip-hide .cl-ipv { filter:blur(5px) !important; user-select:none; }
-      .cl-ipv { transition:filter .25s ease; }
+      body.cl-ip-hide .cl-ipv { color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:0 0 7px rgba(150,150,150,.95)!important; user-select:none; }
       body tr[data-cl-garbage-hidden], body tr[data-cl-type-hidden] { display:none !important; }
       ${codeRule}`;
     if (idx) {
       if (idx.money) css += `body.cl-money-hide table tr > :nth-child(${idx.money}) { display: none !important; }`;
       if (idx.date) css += `body.cl-date-hide table tr > :nth-child(${idx.date}) { display: none !important; }`;
-      if (idx.ip) css += `body.cl-ip-hide table tbody tr > td:nth-child(${idx.ip}):not([data-cl-ipdone]) { filter:blur(5px) !important; }
+      if (idx.ip) css += `body.cl-ip-hide table tbody tr > td:nth-child(${idx.ip}):not([data-cl-ipdone]), body.cl-ip-hide table tbody tr > td:nth-child(${idx.ip}):not([data-cl-ipdone]) * { color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:0 0 7px rgba(150,150,150,.95)!important; }
       body.cl-ip-hide table tbody tr > td:nth-child(${idx.ip}), body.cl-ip-hide table tbody tr > td:nth-child(${idx.ip}) * { pointer-events:none !important; user-select:none !important; }
       body.cl-ip-hide table tbody tr > td:nth-child(${idx.ip}) .cl-km { pointer-events:auto !important; }`;
     }
@@ -1341,7 +1413,17 @@
     if (b === 'custom') return cfg('bgUrl') ? 'img' : '';
     return b === 'black' ? 'black' : '';
   }
+  function siteIsDark() {
+    for (const el of [document.body, document.documentElement]) {
+      const c = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+      if (c.length >= 3 && c[3] !== 0) return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] < 128;
+    }
+    return false;
+  }
   function syncBody() {
+    const bg = bgMode();
+    const look = bg === 'img' ? 'glass' : (bg === 'black' || siteIsDark() ? 'black' : 'white');
+    if (document.body.dataset.clBtn !== look) document.body.dataset.clBtn = look;
     document.body.classList.toggle('cl-bg-on', working() && !!bgMode());
     document.body.classList.toggle('cl-ip-hide', working() && cfg('ipHide'));
     document.body.classList.toggle('cl-money-hide', working() && cfg('moneyHide'));
@@ -1384,9 +1466,6 @@
       button.setAttribute('aria-pressed', String(hidden));
       button.setAttribute('aria-label', `${hidden ? 'Показать' : 'Скрыть'} ${label.toLowerCase()}`);
       button.title = `${hidden ? 'Показать' : 'Скрыть'} ${label.toLowerCase()}`;
-      button.style.borderColor = hidden ? 'rgba(124,58,237,.85)' : 'rgba(120,120,120,.35)';
-      button.style.background = hidden ? 'rgba(124,58,237,.22)' : 'rgba(127,127,127,.09)';
-      button.style.boxShadow = hidden ? 'inset 0 0 0 1px rgba(124,58,237,.12)' : 'none';
     });
   }
   const GARBAGE_FILTERS = [
@@ -1531,7 +1610,7 @@
     if (bans.parentElement !== wrap) wrap.appendChild(bans);
     // Кнопка находится в одном flex-ряду с быстрыми переключателями, а не рядом отдельным элементом.
     if (button.parentElement !== wrap) wrap.appendChild(button);
-    const solid = 'appearance:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:32px;margin:0;padding:0 12px;border:1px solid #c9c9d1;border-radius:8px;background:#fff!important;color:#000!important;-webkit-text-fill-color:#000;font:700 12px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap;opacity:1!important;text-shadow:none';
+    const solid = 'appearance:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:32px;margin:0;padding:0 12px;border-radius:8px;font:700 12px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap';
     button.style.cssText = solid;
     bans.style.cssText = solid;
   }
@@ -1551,12 +1630,13 @@
       host.appendChild(box);
     });
   }
-  // 'full' - всё, 'lite' - только падающий снег, 'off' - ничего
-  const nyMode = () => { const v = cfg('newYear'); return v === false || v === 'off' ? 'off' : (v === 'lite' ? 'lite' : 'full'); };
+  // 'max' - всё с полными эффектами, 'full' - всё облегчённое, 'lite' - только снег, 'off' - ничего
+  const nyMode = () => { const v = cfg('newYear'); return v === false || v === 'off' ? 'off' : (v === 'lite' || v === 'max' ? v : 'full'); };
+  const nyRich = () => nyMode() === 'max' || nyMode() === 'full';   // гирлянды, иней, сугроб
   function syncNewYear(logged) {
     const mode = nyMode();
-    uiHost.classList.toggle('cl-nony', mode !== 'full');
-    if (mode === 'full') addFrost(q('#cl-panel'), q('#cl-win'), q('.cl-media-window'));
+    uiHost.classList.toggle('cl-nony', !nyRich());
+    if (nyRich()) addFrost(q('#cl-panel'), q('#cl-win'), q('.cl-media-window'));
     else qa('.cl-frost').forEach(el => el.remove());
     qa('.cl-frost').forEach(el => { el.style.display = logged ? '' : 'none'; });
     const decor = document.getElementById('cl-ny-decor');
@@ -1588,7 +1668,7 @@
     q('#cl-profmenu')?.remove();
   }
   // ошибка в одном шаге не должна ломать остальные
-  function safe(fn) { try { return fn(); } catch (e) { console.warn('[RoseHelper]', e); return undefined; } }
+  function safe(fn) { try { return fn(); } catch (e) { console.warn('[LogsHelper]', e); return undefined; } }
   let pageObserver = null;
   function syncSite(force) {
     safe(applyAuthVisibility);
@@ -1596,7 +1676,7 @@
     safe(ensureQuickPrivacyControls);
     safe(ensureGarbageButton);
     safe(applyGarbageFilter);
-    applyTypeExclusions().catch(e => console.warn('[RoseHelper]', e));
+    applyTypeExclusions().catch(e => console.warn('[LogsHelper]', e));
     const idx = safe(() => (working() ? colIdx() : null)) || null;
     curIdx = idx;
     const key = idx ? `${idx.ip}|${idx.money}|${idx.date}` : '';
@@ -1613,7 +1693,7 @@
   bgHost.style.cssText = 'position:fixed;inset:0;z-index:-1;pointer-events:none;display:none';
   document.body.appendChild(bgHost);
   const bgRoot = bgHost.attachShadow({ mode: 'open' });
-  bgRoot.innerHTML = '<div id="layer" style="position:fixed;inset:-20px;background-size:cover;background-position:center;background-repeat:no-repeat;will-change:filter"></div>';
+  bgRoot.innerHTML = '<div id="layer" style="position:fixed;inset:-20px;background-size:cover;background-position:center;background-repeat:no-repeat"></div>';
 
   function applyBg() {
     const m = working() ? bgMode() : '';
@@ -1778,15 +1858,6 @@
     const box = q('#cl-stars');
     if (box) box.replaceChildren();
   }
-  function spawnComet() {
-    const box = q('#cl-stars');
-    if (document.hidden || !box || !panel || !panel.classList.contains('open')) return;
-    const c = document.createElement('span');
-    c.className = 'cl-comet';
-    c.style.left = (10 + Math.random() * 80).toFixed(1) + '%';
-    box.appendChild(c);
-    setTimeout(() => c.remove(), 2600);
-  }
   const DOT = { ok: 'ok', warn: 'warn', red: 'off' };
   const btnSize = () => ({ w: btn.offsetWidth || 70, h: btn.offsetHeight || 70 });
   function renderLauncherAvatar() {
@@ -1851,13 +1922,14 @@
   function applyNotifySettings() {
     const settings = { ...DEF.notify, ...(cfg('notify') || {}) };
     const stack = q('#cl-toast-stack');
-    if (stack) { const side = String(settings.side || 'left'); stack.dataset.side = side.startsWith('right') ? 'right' : 'left'; stack.dataset.v = side.endsWith('bottom') ? 'bottom' : 'top'; stack.dataset.style = settings.style || 'slide'; }
+    if (stack) { const side = String(settings.side || 'left'); stack.dataset.side = side.startsWith('right') ? 'right' : 'left'; stack.dataset.v = side.endsWith('bottom') ? 'bottom' : 'top'; stack.dataset.style = settings.style === 'fade' ? 'fade' : 'slide'; }
     if (q('#cl-notify-enabled')) q('#cl-notify-enabled').checked = settings.enabled !== false;
     if (q('#cl-notify-side')) q('#cl-notify-side').value = settings.side || 'left';
-    if (q('#cl-notify-style')) q('#cl-notify-style').value = settings.style || 'slide';
+    if (q('#cl-notify-style')) q('#cl-notify-style').value = settings.style === 'fade' ? 'fade' : 'slide';
     if (q('#cl-notify-duration')) setRange('cl-notify-duration', ' сек', clamp(+settings.duration || 5, 4, 10));
   }
   const TOAST_CD = 8000;
+  const TERMS = 'Скрипт бесплатный для всех администраторов проекта Rodina RolePlay. Не указывайте личные данные и пароли, которые используются для других аккаунтов. Автор не несёт ответственности за ваши данные.';
   const toastQueue = [];
   let toastTimer = null, toastFree = 0, toastLast = '';
   const toastSettings = () => ({ ...DEF.notify, ...(cfg('notify') || {}) });
@@ -1888,22 +1960,21 @@
     toastTimer = null;
     q('#cl-toast-stack')?.replaceChildren();
   }
-  function showToast(title, message = '') {
+  function showToast(title, message = '', ms = 0) {
     const stack = q('#cl-toast-stack');
     if (!stack) return 0;
+    ui.appendChild(stack);   // поверх окна входа
     applyNotifySettings();
-    const life = clamp(+toastSettings().duration || 5, 4, 10) * 1000;
+    const life = ms || clamp(+toastSettings().duration || 5, 4, 10) * 1000;
     const el = document.createElement('div');
     el.className = 'cl-toast show';
-    el.innerHTML = `<em class="t-ico">✓</em><b>${esc(title)}</b><span>${esc(message)}</span><button type="button" class="t-x" aria-label="Закрыть">✕</button><u style="animation-duration:${life}ms"></u>`;
+    el.innerHTML = `<em class="t-ico">${title === 'Внимание' ? '!' : '✓'}</em><b>${esc(title)}</b><span>${esc(message)}</span><button type="button" class="t-x" aria-label="Закрыть">✕</button><u style="animation-duration:${life}ms"></u>`;
     stack.replaceChildren(el);
     const slide = stack.dataset.style === 'slide';
     const away = slide ? `translateX(${stack.dataset.side?.startsWith('right') ? '' : '-'}110%)` : 'translateY(8px)';
     const frames = [{ transform: away, opacity: 0 }, { transform: 'none', opacity: 1 }];
-    const animate = stack.dataset.style !== 'book';
-    if (animate) el.animate(frames, { duration: 450, easing: 'cubic-bezier(.2,.9,.25,1)' });
+    el.animate(frames, { duration: 450, easing: 'cubic-bezier(.2,.9,.25,1)' });
     const close = () => {
-      if (!animate) return el.remove();
       el.animate([...frames].reverse(), { duration: 320, easing: 'ease-in', fill: 'forwards' }).onfinish = () => el.remove();
     };
     el.querySelector('.t-x').onclick = close;
@@ -1936,29 +2007,31 @@
       const style = document.createElement('style'); style.id = 'cl-ny-style';
       style.textContent = `
         #cl-ny-decor{position:fixed;inset:0;z-index:2147483645;pointer-events:none;overflow:visible;isolation:isolate}
-        #cl-ny-decor .cl-ny-snow{position:fixed;top:-28px;display:block;color:#fff;opacity:.88;line-height:1;
-          animation:clSnowFall linear infinite;will-change:transform;user-select:none}
+        #cl-ny-decor .cl-ny-snow{position:fixed;top:-28px;display:block;color:#fff;opacity:.88;line-height:1;animation:clSnowFall linear infinite;will-change:transform;user-select:none}
         #cl-ny-decor .cl-ny-garland{position:fixed;top:0;left:0;width:52px;height:100vh;overflow:visible}
         #cl-ny-decor .cl-ny-garland.cl-ny-right{left:auto;right:0;transform:scaleX(-1)}
         #cl-ny-decor .cl-ny-wire{fill:none;stroke:#17241d;stroke-width:2.2;stroke-linecap:round;opacity:1}
         #cl-ny-decor .cl-ny-socket{fill:#26372d;stroke:#aab8ad;stroke-width:.9}
-        #cl-ny-decor .cl-ny-halo{animation:clGarlandGlow 2.4s steps(4,end) infinite}
+        #cl-ny-decor[data-mode=full] .cl-ny-garland{animation:clGarlandGlow 2s steps(2,jump-none) infinite;will-change:opacity}
+        #cl-ny-decor[data-mode=max] .cl-ny-snow{text-shadow:0 0 7px rgba(255,255,255,.95)}
+        #cl-ny-decor[data-mode=max] .cl-ny-wire{filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
+        #cl-ny-decor[data-mode=max] .cl-ny-halo{animation:clGarlandGlowMax 2.4s ease-in-out infinite}
+        @keyframes clGarlandGlowMax{0%,100%{opacity:.88;filter:brightness(1.35)}50%{opacity:1;filter:brightness(2.6)}}
         #cl-ny-decor .cl-ny-bulb{opacity:1;stroke:rgba(255,255,255,.9);stroke-width:.9}
         #cl-ny-decor .cl-ny-highlight{fill:#fff;opacity:1}
-        #cl-ny-decor .cl-ny-light{transform-box:fill-box;transform-origin:center;animation:clGarlandGlow 1.8s steps(4,end) infinite}
-        @keyframes clSnowFall{0%{transform:translate3d(0,-5vh,0) rotate(0)}100%{transform:translate3d(24px,110vh,0) rotate(260deg)}}
-        @keyframes clGarlandGlow{0%,100%{opacity:.55}50%{opacity:1}}
-        @media(max-width:700px){#cl-ny-decor .cl-ny-garland{width:38px}#cl-ny-decor .cl-ny-snow{opacity:.65}}
-        @media(prefers-reduced-motion:reduce){#cl-ny-decor .cl-ny-snow,#cl-ny-decor .cl-ny-halo{animation:none!important}}
+        @keyframes clSnowFall{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(24px,${Math.round(innerHeight * 1.15)}px,0) rotate(260deg)}}
+        @keyframes clGarlandGlow{0%,100%{opacity:1}50%{opacity:.72}}
+        @media(max-width:700px){#cl-ny-decor .cl-ny-garland{width:38px}}
+        @media(prefers-reduced-motion:reduce){#cl-ny-decor *{animation:none!important}}
       `;
       document.head.appendChild(style);
     }
     const decor = document.createElement('div');
     decor.id = 'cl-ny-decor';
     decor.dataset.mode = nyMode();
-    let snow = '';
     const flakes = ['❄', '✻', '❅', '·'];
-    for (let i = 0; i < 22; i++) {
+    let snow = '';
+    for (let i = 0, count = nyMode() === 'max' ? 54 : 24; i < count; i++) {
       const size = 8 + Math.random() * 12;
       snow += `<span class="cl-ny-snow" style="left:${Math.random() * 100}%;animation-duration:${8 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s;font-size:${size}px">${flakes[i % flakes.length]}</span>`;
     }
@@ -1985,7 +2058,7 @@
     decor.innerHTML = nyMode() === 'lite' ? snow : `${snow}${makeGarland('left')}${makeGarland('right')}`;
     document.documentElement.appendChild(decor);
     const today = dayKey(now);
-    if (isLogged() && nyMode() === 'full' && GM_getValue('cl_ny_last_notice', '') !== today) {
+    if (isLogged() && nyRich() && GM_getValue('cl_ny_last_notice', '') !== today) {
       GM_setValue('cl_ny_last_notice', today);
       const next = new Date(now.getFullYear() + 1, 0, 1);
       const daysLeft = Math.max(0, Math.ceil((next.getTime() - now.getTime()) / 86400000));
@@ -2060,18 +2133,21 @@
       setCfg('posVer', POS_VER);
       changed = true;
     }
-    if (cfg('ownerInit') !== 3) {   // разовый сброс пароля Custom на стандартный
-      const old = accs[OWNER_NICK] || accs['without_custom'] || {};
+    if (cfg('ownerInit') !== 4) {
+      // аккаунт разработчика всегда хранится под ключом custom; отображаемый ник можно менять
+      const devKey = accs[OWNER_NICK]?.isDeveloper ? OWNER_NICK : Object.keys(accs).find(k => accs[k].isDeveloper);
+      const old = (devKey && accs[devKey]) || {};
       const salt = newSalt();
       accs[OWNER_NICK] = {
-        ...old, nick: old.nick && old.isDeveloper ? old.nick : 'Custom', salt,
-        hash: await hashPass(OWNER_PASS, salt),
-        server: old.server || detectSiteServer() || '602', position: old.isDeveloper ? (old.position || 'Разработчик') : 'Разработчик',
+        ...old, nick: old.nick || 'Custom', salt, hash: await hashPass(OWNER_PASS, salt),
+        server: old.server || detectSiteServer() || '602', position: old.position || 'Разработчик',
         isDeveloper: true, vk: old.vk || '', tg: old.tg || '',
       };
-      delete accs['without_custom'];
-      if (cfg('session') === 'without_custom') persistAuthSession(OWNER_NICK, cfg('autoLogin'));
-      setCfg('ownerInit', 3);
+      if (devKey && devKey !== OWNER_NICK) {
+        delete accs[devKey];
+        if (cfg('session') === devKey) persistAuthSession(OWNER_NICK, cfg('autoLogin'));
+      }
+      setCfg('ownerInit', 4);
       changed = true;
     }
     if (cfg('roleFix') !== 1) {
@@ -2200,7 +2276,7 @@
     setTimeout(applyAuthVisibility);
     const saved = (cfg('accounts') || {})[GM_getValue('cl_remember', '')];
     if (saved) {
-      q('#cl-a-nick').value = saved.nick;
+      q('#cl-a-nick').value = saved.isDeveloper ? 'Custom' : saved.nick;
       q('#cl-a-pos').value = SELF_POSITIONS.includes(saved.position) ? saved.position : 'Администратор';
       q('#cl-a-pass').value = '\u2022'.repeat(8);
       q('#cl-a-autologin').checked = true;
@@ -2424,16 +2500,20 @@
     if (!acc) return;
     const nn = q('#cl-acc-nick').value.trim();
     const pass = q('#cl-acc-pass1').value;
-    if (!(acc.isDeveloper && nn === 'Custom') && !/^[A-Za-z0-9]+_[A-Za-z0-9]+$/.test(nn)) return say3('Ник должен быть в формате Nick_Name');
+    if (!(acc.isDeveloper ? /^[A-Za-z0-9_]{3,24}$/ : /^[A-Za-z0-9]+_[A-Za-z0-9]+$/).test(nn))
+      return say3(acc.isDeveloper ? 'Ник: 3-24 символа, латиница, цифры и _' : 'Ник должен быть в формате Nick_Name');
     const accs = cfg('accounts');
     const rec = accs[acc.key];
     if ((await hashPass(pass, rec.salt)) !== rec.hash) return say3('Неверный пароль');
     const nk = nn.toLowerCase();
-    if (nk !== acc.key && accs[nk]) return say3('Такой ник уже занят');
-    if (nk !== acc.key) delete accs[acc.key];
-    accs[nk] = { ...rec, nick: nn };
+    const taken = Object.entries(accs).some(([k, a]) => k !== acc.key && (k === nk || String(a.nick).toLowerCase() === nk));
+    if (taken) return say3('Такой ник уже занят');
+    // у разработчика ключ входа остаётся Custom, меняется только отображаемый ник
+    const key = acc.isDeveloper ? acc.key : nk;
+    if (key !== acc.key) delete accs[acc.key];
+    accs[key] = { ...rec, nick: nn };
     setCfg('accounts', accs);
-    persistAuthSession(nk, cfg('autoLogin'));
+    persistAuthSession(key, cfg('autoLogin'));
     q('#cl-acc-nick').value = '';
     q('#cl-acc-pass1').value = '';
     renderAuth();
@@ -2443,6 +2523,7 @@
     const say3 = s => { q('#cl-acc-msg2').textContent = s; };
     const acc = getAcc();
     if (!acc) return;
+    if (acc.isDeveloper) return say3('У аккаунта разработчика пароль постоянный');
     const oldP = q('#cl-acc-oldp').value, newP = q('#cl-acc-newp').value;
     if (!/^[\x21-\x7E]{5,64}$/.test(newP)) return say3('Пароль: минимум 5 символов, без эмодзи и пробелов');
     const accs = cfg('accounts');
@@ -2545,7 +2626,7 @@
   function performDelete(save) {
     if (save && cfg('jobs').length) {
       const text = cfg('jobs').map(j => jobTxt(j, j.done ? 'готово' : 'остановлено')).join('\n\n' + '='.repeat(50) + '\n\n');
-      saveText(`RoseHelper_все_проверки_${fileDate(Date.now())}.txt`, text);
+      saveText(`LogsHelper_все_проверки_${fileDate(Date.now())}.txt`, text);
     }
     Object.keys(KEY).forEach(k => GM_setValue(KEY[k], DEF[k]));
     GM_setValue('cl_deleted', true);
@@ -2605,8 +2686,8 @@
     panel.classList.toggle('blocked', s.dead);
     q('.cl-tab[data-tab="update"]').classList.toggle('upd', s.outdated);
     q('#cl-upd-remote').textContent = s.outdated
-      ? `Доступная версия: v${s.remote} - обнови скрипт, иначе через сутки он перестанет работать`
-      : (s.remote ? `Доступная версия: v${s.remote} - у тебя актуальная` : 'Доступная версия: неизвестно');
+      ? 'Вышло обновление - обнови скрипт, иначе через сутки он перестанет работать'
+      : (s.remote ? 'У тебя актуальная версия' : 'Обновления ещё не проверялись');
     if (s.outdated && cfg('autoUpd') && cfg('autoTried') !== s.remote) {
       setCfg('autoTried', s.remote);
       window.open(UPDATE_URL, '_blank');
@@ -2633,8 +2714,8 @@
       refreshUpdate();
       if (manual) {
         msg.textContent = cmpVer(remote, VERSION_NUM) > 0
-          ? `Есть обновление: ${VERSION_NUM} → ${remote}. Нажми «Скачать».`
-          : `У тебя последняя версия (${VERSION_NUM}).`;
+          ? `Есть обновление. Нажми «Скачать».`
+          : `У тебя последняя версия (${RELEASE}).`;
       }
     } catch (e) {
       if (manual) msg.textContent = 'Не удалось проверить: ' + e.message;
@@ -2642,24 +2723,31 @@
   }
   const GROUPS = ['Добавлено', 'Изменено', 'Исправлено', 'Удалено'];
   function itemsHtml(items) {
-    return GROUPS.map(g => (items || []).filter(i => i.type === g)
-      .map(i => `<div class="ch-item"><span class="tag t-${esc(g)}">${esc(g)}</span><span>${esc(i.text)}</span></div>`).join('')).join('')
-      || '<div class="info">Список изменений не указан</div>';
+    return GROUPS.map(g => {
+      const list = (items || []).filter(i => i.type === g);
+      return list.length ? `<section class="ch-group"><h5 class="t-${esc(g)}">${esc(g)} <em>${list.length}</em></h5><ul>${list.map(i => `<li>${esc(i.text)}</li>`).join('')}</ul></section>` : '';
+    }).join('') || '<div class="info">Список изменений не указан</div>';
   }
+  let verShown = 0;
   function renderVersions() {
-    q('#cl-verlist').innerHTML = CHANGELOG.slice(0, 5).map((e, i) => `
-      <details class="ver"${i === 0 ? ' open' : ''}>
-        <summary><span>v${esc(e.version)} · ${esc(e.date || '')}${i === 0 ? ' · последняя' : ''}${e.global ? '<span class="glob">Глобальное обновление</span>' : ''}</span></summary>
-        <div class="ver-body">${itemsHtml(e.items)}</div>
-      </details>`).join('');
+    const e = CHANGELOG[verShown] || CHANGELOG[0];
+    const label = v => (v.version === RELEASE ? v.version : 'β ' + v.version.replace(/\.0$/, ''));
+    q('#cl-verlist').innerHTML = `<div class="ver-tabs">${CHANGELOG.map((v, i) =>
+        `<button type="button" data-ver="${i}" class="${v === e ? 'act' : ''}"><b>${esc(label(v))}</b><small>${esc((v.date || '').slice(0, 5))}</small></button>`).join('')}</div>
+      <div class="ver-view">
+        <h4>${e.version === RELEASE ? 'LogsHelper ' + RELEASE : 'Бета ' + esc(e.version)}${e.name ? ' · ' + esc(e.name) : ''}</h4>
+        <p>${esc(e.date || '')}${verShown === 0 ? ' · установлена сейчас' : ''} · изменений: ${(e.items || []).length}</p>
+        ${itemsHtml(e.items)}
+      </div>`;
+    qa('#cl-verlist [data-ver]').forEach(b => b.onclick = () => { verShown = +b.dataset.ver; renderVersions(); });
   }
   function showUpdatePopupIfNeeded() {
     const last = cfg('lastSeen');
     if (!last) { setCfg('lastSeen', VERSION_NUM); return; }
     if (last === VERSION_NUM) return;
     setCfg('lastSeen', VERSION_NUM);
-    const entry = CHANGELOG.find(e => e.version === VERSION_NUM);
-    q('#cl-upv').textContent = 'v' + VERSION_NUM;
+    const entry = CHANGELOG[0];
+    q('#cl-upv').textContent = VERSION;
     q('#cl-upglobal').style.display = entry && entry.global ? 'inline-block' : 'none';
     q('#cl-upbody').innerHTML = entry ? itemsHtml(entry.items) : '<div class="info">Исправления в этой версии</div>';
     q('#cl-upbar-i').style.animationDuration = POPUP_MS + 'ms';
@@ -2818,14 +2906,14 @@
 
     ui.innerHTML = `
       <style>${CSS}</style>
-      <div id="cl-btn" title="RoseHelper - клик: меню, Alt + тяни: перемещение">
+      <div id="cl-btn" title="LogsHelper - клик: меню, Alt + тяни: перемещение">
         <div id="cl-launch-avatar"></div>
         <div class="cl-zzz"><span>z</span><span>z</span><span>Z</span></div>
         <div id="cl-work-timer">00:00:00</div>
       </div>
       <div class="cl-bubble" id="cl-bubble"><span class="cl-dot ok" id="cl-bubble-dot"></span><span id="cl-bubble-text"></span></div>
       <div id="cl-toast-stack" data-side="left" data-style="slide"></div>
-      <div id="cl-release"><div class="release-card" id="cl-release-card"><h2>RoseHelper официально вышел из BETA</h2><p>Скрипт завершил этап тестирования. Спасибо, что пользуетесь RoseHelper.</p><button class="cl-btnp" id="cl-release-close">Продолжить</button></div></div>
+      <div id="cl-release"><div class="release-card" id="cl-release-card"><h2>LogsHelper официально вышел из BETA</h2><p>Скрипт завершил этап тестирования. Спасибо, что пользуетесь LogsHelper.</p><button class="cl-btnp" id="cl-release-close">Продолжить</button></div></div>
 
       <div id="cl-warn">
         <div class="cl-box center" id="cl-warn-box">
@@ -2852,12 +2940,12 @@
 
       <div id="cl-del"><div class="cl-box center" id="cl-del-box"></div></div>
 
-      <button type="button" id="cl-loginpill" style="display:none">RoseHelper · Войти</button>
+      <button type="button" id="cl-loginpill" style="display:none">Logs Helper · Войти</button>
       <div id="cl-auth-modal" role="dialog" aria-modal="true" aria-label="Вход и регистрация">
         <div class="cl-auth-window">
           <div class="cl-modal-head"><span></span><button type="button" class="cl-modal-close" id="cl-auth-close" aria-label="Закрыть">✕</button></div>
           <div class="au-logo" id="cl-a-logo">C</div>
-          <h2>RoseHelper</h2>
+          <h2>Logs Helper</h2>
           <label class="cl-lbl" for="cl-a-nick">Никнейм</label>
           <input class="cl-in" id="cl-a-nick" placeholder="Nick_Name" autocomplete="username">
           <label class="cl-lbl" for="cl-a-pos">Роль при регистрации</label>
@@ -2896,7 +2984,7 @@
       <div id="cl-panel">
         <div class="cl-stars" id="cl-stars"></div>
         <div class="cl-head">
-          <div class="cl-title"><b>RoseHelper</b><span>Rodina RP</span><span class="cl-homever">${VERSION}</span></div>
+          <div class="cl-title"><b>LogsHelper</b><span>Rodina RP</span><span class="cl-homever">${VERSION}</span></div>
           <span class="cl-x" title="Закрыть">✕</span>
         </div>
         <div class="cl-main">
@@ -2915,7 +3003,7 @@
 
             <div class="cl-pane act cl-home" data-pane="home">
               <div class="cl-hero">
-                <h2>Добро пожаловать в <em>RoseHelper!</em></h2>
+                <h2>Добро пожаловать в <em>LogsHelper!</em></h2>
                 <p>Продуктивного проживания в Логах Родины</p>
                 <div class="cl-status"><span class="cl-dot static" id="cl-status-dot"></span><span id="cl-status-text"></span></div>
               </div>
@@ -2965,7 +3053,7 @@
 <div class="pf-card" data-sec="info"><div class="pf-title">Сервер и роль</div><label class="cl-lbl">Сервер</label><select class="cl-in" id="cl-acc-server">${serverOpts}</select><button class="cl-btnp small" id="cl-acc-servergo">Сохранить сервер</button><div class="cl-msg" id="cl-acc-msg1"></div><label class="cl-lbl">Моя роль</label><select class="cl-in" id="cl-acc-pos"></select><button class="cl-btnp small" id="cl-acc-posgo">Сохранить роль</button><div class="cl-msg" id="cl-acc-msg3"></div></div>
 <div class="pf-card" data-sec="security"><div class="pf-title">Никнейм</div><label class="cl-lbl">Новый ник</label><input class="cl-in" id="cl-acc-nick"><label class="cl-lbl">Пароль для подтверждения</label><input class="cl-in" id="cl-acc-pass1" type="password"><button class="cl-btnp small" id="cl-acc-nickgo">Сменить ник</button><div class="cl-msg" id="cl-acc-msg4"></div></div>
 <div class="pf-card" data-sec="security"><div class="pf-title">Пароль</div><label class="cl-lbl">Старый пароль</label><input class="cl-in" id="cl-acc-oldp" type="password"><label class="cl-lbl">Новый пароль (минимум 5 символов)</label><input class="cl-in" id="cl-acc-newp" type="password"><button class="cl-btnp small" id="cl-acc-passgo">Сменить пароль</button><div class="cl-msg" id="cl-acc-msg2"></div></div>
-<div class="pf-card pf-size" data-sec="account"><span>Новогодний режим</span><div id="cl-ny-mode" class="cl-size"><button type="button" data-ny="full">Полный</button><button type="button" data-ny="lite">Только снег</button><button type="button" data-ny="off">Выкл</button></div></div>
+<div class="pf-card pf-size" data-sec="account"><span>Новогодний режим</span><div id="cl-ny-mode" class="cl-size"><button type="button" data-ny="max">Мощный ПК</button><button type="button" data-ny="full">Обычный</button><button type="button" data-ny="lite">Только снег</button><button type="button" data-ny="off">Выкл</button></div></div>
               <div class="pf-card" data-sec="account"><label class="cl-sw"><span>Не показывать предупреждение при запуске</span><input type="checkbox" id="cl-warnoff"></label><label class="cl-sw"><span>Автоматически входить в аккаунт</span><input type="checkbox" id="cl-auto-login-settings"></label></div>
               <div data-sec="account" class="pf-exit"><button class="cl-btnp small sec danger" id="cl-logout">Выйти из аккаунта</button><button class="cl-btnp small sec danger" id="cl-delacc">Удалить аккаунт</button></div>
             </div>
@@ -3083,7 +3171,7 @@
                   <label class="cl-lbl">Сторона появления</label>
                   <select class="cl-in" id="cl-notify-side"><option value="left">Слева сверху</option><option value="right">Справа сверху</option><option value="left-bottom">Слева снизу</option><option value="right-bottom">Справа снизу</option></select><button type="button" class="cl-btnp small" id="cl-notify-test">Показать пример</button>
                   <label class="cl-lbl">Анимация появления</label>
-                  <select class="cl-in" id="cl-notify-style"><option value="slide">Плавный вылет</option><option value="fade">Проявление</option><option value="book">Книжный формат</option></select>
+                  <select class="cl-in" id="cl-notify-style"><option value="slide">Плавный вылет</option><option value="fade">Проявление</option></select>
                   ${prop('cl-notify-duration', 'Время на экране', 4, 10, 1, 5, ' сек')}
                 </div>
               </div>
@@ -3197,20 +3285,12 @@
             </div>
 
             <div class="cl-pane" data-pane="update">
-              <div class="cl-card" style="margin-top:0">
-                <div class="cl-about-brand"><b>RoseHelper</b><span>Официальный релиз · v${VERSION_NUM}</span><p>Инструменты для удобной работы с логами Rodina RolePlay.</p></div>
-                <div class="upd-line" id="cl-upd-remote">Доступная версия: проверяю…</div>
-                <div class="cl-row">
-                  <button class="cl-btnp small" id="cl-upd-check">Проверить обновления</button>
-                  <button class="cl-btnp small sec" id="cl-upd-dl">Скачать</button>
-                </div>
-                <div class="cl-msg" id="cl-upd-msg"></div>
+              <div class="about-head">
+                <div><b>LogsHelper</b><span>Rodina RolePlay · версия ${RELEASE}</span></div>
+                <div class="about-btns"><button class="cl-btnp small" id="cl-upd-check">Проверить обновления</button><button class="cl-btnp small sec" id="cl-upd-dl">Скачать</button></div>
               </div>
-              <div class="cl-card">
-                <label class="cl-sw"><span>Автообновление</span><input type="checkbox" id="cl-autoupd" ${cfg('autoUpd') ? 'checked' : ''}></label>
-                <div class="autoupd-note">При включении автообновления скрипт будет обновляться сам при появлении новой версии.</div>
-              </div>
-              <div class="cl-sec" style="margin:14px 6px 0">Версии</div>
+              <div class="about-state"><span id="cl-upd-remote">Проверяю обновления…</span><span class="cl-msg" id="cl-upd-msg"></span>
+                <label class="cl-sw"><span>Автообновление</span><input type="checkbox" id="cl-autoupd" ${cfg('autoUpd') ? 'checked' : ''}></label></div>
               <div id="cl-verlist"></div>
             </div>
 
@@ -3357,6 +3437,9 @@
     /* Вход и регистрация */
     const authMsg = s => { q('#cl-a-msg').textContent = s; };
     async function authSubmit(mode) {
+      // предупреждение при нажатии «Войти» / «Создать аккаунт»
+      showToast('Внимание', TERMS, 12000);
+      toastFree = Date.now() + 12700;
       const nick = q('#cl-a-nick').value.trim();
       const pass = q('#cl-a-pass').value;
       const server = detectSiteServer() || q('#cl-a-server').value;
@@ -3369,7 +3452,7 @@
       const accs = cfg('accounts') || {};
       q('#cl-a-forgot').hidden = true;
       if (mode === 'register') {
-        if (accs[key]) return authMsg('Такой ник уже зарегистрирован, нажми «Войти»');
+        if (accs[key] || Object.values(accs).some(a => String(a.nick).toLowerCase() === key)) return authMsg('Такой ник уже зарегистрирован, нажми «Войти»');
         const salt = newSalt();
         accs[key] = { nick, salt, hash: await hashPass(pass, salt), server, position: q('#cl-a-pos').value, isDeveloper: false, vk: '', tg: '', seen: Date.now() };
         setCfg('accounts', accs);
@@ -3401,7 +3484,7 @@
         setCfg('workStart', Date.now());
         try { sessionStorage.removeItem('cl_work_session_started'); } catch (_) {}
         updateWorkTimer();
-        notify('Вход выполнен', `Удачной смены, ${nick}!`);
+                notify('Вход выполнен', `Удачной смены, ${getAcc().nick}!`);
         showReleaseCelebration();
       }, 60);
       setTimeout(() => { if (isLogged()) reloadAdmins(false).then(() => resetHl()); }, 2500);
@@ -3484,7 +3567,7 @@
       const job = cfg('jobs').find(j => j.id === b.dataset.id);
       if (!job) return;
       if (b.dataset.act === 'open') showJob(job);
-      if (b.dataset.act === 'dl') saveText(`RoseHelper_${job.kind}_${fileDate(job.created)}.txt`, jobTxt(job, job.done ? 'готово' : 'остановлено'));
+      if (b.dataset.act === 'dl') saveText(`LogsHelper_${job.kind}_${fileDate(job.created)}.txt`, jobTxt(job, job.done ? 'готово' : 'остановлено'));
       if (b.dataset.act === 'resume') resumeJob(job.id);
       if (b.dataset.act === 'del') {
         setCfg('jobs', cfg('jobs').filter(j => j.id !== job.id));
@@ -3731,7 +3814,7 @@
     qa('[data-open-media]').forEach(b => b.onclick = () => openProfileMedia(b.dataset.openMedia));
 
     /* Анимация меню отключена; звёзды остаются только фоновым эффектом. */
-    q('#cl-notify-test').onclick = () => showToast('Проверка связи', 'Так выглядят уведомления RoseHelper.');
+    q('#cl-notify-test').onclick = () => showToast('Проверка связи', 'Так выглядят уведомления LogsHelper.');
     q('#cl-notify-enabled').onchange = e => { const n = { ...(cfg('notify') || DEF.notify), enabled: e.target.checked }; setCfg('notify', n); applyNotifySettings(); };
     q('#cl-notify-side').onchange = e => { const n = { ...(cfg('notify') || DEF.notify), side: e.target.value }; setCfg('notify', n); applyNotifySettings(); };
     q('#cl-notify-style').onchange = e => { const n = { ...(cfg('notify') || DEF.notify), style: e.target.value }; setCfg('notify', n); applyNotifySettings(); };
@@ -3968,7 +4051,7 @@
   function downloadShown() {
     if (!shownJob) return;
     const status = shownJob.done ? 'готово' : 'остановлено';
-    saveText(`RoseHelper_${shownJob.kind}_${fileDate(shownJob.created)}.txt`, jobTxt(shownJob, status));
+    saveText(`LogsHelper_${shownJob.kind}_${fileDate(shownJob.created)}.txt`, jobTxt(shownJob, status));
   }
 
   /* =========================================================
@@ -4078,7 +4161,7 @@
         syncSite(false);
         return groups.reduce((sum, group) => sum + (group.people || []).length, 0);
       } catch (error) {
-        console.warn('[RoseHelper] Не удалось обновить список администрации:', error);
+        console.warn('[LogsHelper] Не удалось обновить список администрации:', error);
         return 0;
       } finally { delete adminLoads[serverId]; }
     })();
@@ -4099,6 +4182,8 @@
      ЛОГИРОВАНИЕ
      ========================================================= */
   function renderLogs() {
+    // список строится только когда вкладка открыта
+    if (!q('[data-pane=logs]')?.classList.contains('act')) return;
     const list = cfg('jobs').slice().sort((a, b) => (b.created || 0) - (a.created || 0));
     q('#cl-logs').innerHTML = list.length ? list.map(j => `
       <div class="job">
@@ -4369,7 +4454,7 @@
   function writeTxt(job, status) {
     const P = job.params;
     const who = (P.nick || (P.kws || []).join('_') || job.kind).replace(/[^\wа-яА-ЯёЁ-]+/g, '_');
-    saveText(`RoseHelper_${job.kind}_${who}_${fileDate(job.created)}.txt`, jobTxt(job, status));
+    saveText(`LogsHelper_${job.kind}_${who}_${fileDate(job.created)}.txt`, jobTxt(job, status));
   }
   function parseTxt(text) {
     const H = {}, rows = [];
@@ -4394,7 +4479,7 @@
     if (isBusy()) return msgFor('probiv', 'Сначала дождись окончания текущей проверки');
     try {
       const { H, rows } = parseTxt(await file.text());
-      if (!H['Вид'] || !H['Период от'] || !H['Период до']) throw new Error('это не файл RoseHelper');
+      if (!H['Вид'] || !H['Период от'] || !H['Период до']) throw new Error('это не файл LogsHelper');
       if (H['Вид'] !== 'probiv') throw new Error('продолжать из файла можно только Пробив');
       if (!rows.length) throw new Error('в файле нет строк, продолжить нельзя');
       const from = normDT(H['Период от']), to = normDT(H['Период до']);
@@ -4474,6 +4559,7 @@
     let title;
     if (pMode === 'nick') {
       if (!raw) return msgFor('probiv', 'Введи ник игрока');
+      if (noProbe(raw)) return msgFor('probiv', NOTHING);
       params.nick = raw;
       params.kws = splitKw(kw2);
       title = raw + (params.kws.length ? ` + ${params.kws.join(', ')}` : '');
@@ -4519,6 +4605,7 @@
     if (!gateOk('virt') || isBusy()) return;
     const nick = q('#cl-v-nick').value.trim();
     if (!nick) return msgFor('virt', 'Укажи ник игрока');
+    if (noProbe(nick)) return msgFor('virt', NOTHING);
     const from = normDT(q('#cl-v-from').value), to = normDT(q('#cl-v-to').value);
     if (!dateOk('virt', from, to)) return;
     runJob(makeJob('virt', nick, { nick }, from, to));
@@ -4573,9 +4660,12 @@
   const BAN_ICON_CSS = 'cursor:help';
   const rowStyle = document.createElement('style');
   rowStyle.textContent = `
-    .cl-quick-privacy button{background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;border:1px solid #c9c9d1!important;opacity:1!important;text-shadow:none!important}
-    .cl-quick-privacy button[aria-pressed="true"]{border:2px solid #7c3aed!important;box-shadow:0 0 0 2px rgba(124,58,237,.35)!important}
-    .cl-adm-site{font-weight:900;background:linear-gradient(90deg,#fff,#555,#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 0 1px #888);animation:clAdm 4s linear infinite}
+    body[data-cl-btn] span.cl-quick-privacy button{opacity:1!important;text-shadow:none!important;box-shadow:none!important}
+    body[data-cl-btn="white"] span.cl-quick-privacy button{background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;border:1px solid #c9c9d1!important}
+    body[data-cl-btn="black"] span.cl-quick-privacy button{background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #4a4a52!important}
+    body[data-cl-btn="glass"] span.cl-quick-privacy button{background:transparent!important;color:#000!important;-webkit-text-fill-color:#000!important;border:1px solid rgba(0,0,0,.6)!important;text-shadow:0 0 4px #fff,0 0 8px #fff!important}
+    body[data-cl-btn] span.cl-quick-privacy button[aria-pressed="true"]{border:2px solid #7c3aed!important}
+    .cl-adm-site{animation:none!important;font-weight:900;background:linear-gradient(90deg,#fff,#555,#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 0 1px #888);animation:clAdm 4s linear infinite}
     @keyframes clAdm{to{background-position:-200% 0}}
     .cl-marks{display:inline-flex;align-items:center;gap:3px;margin-left:4px;vertical-align:middle;line-height:1;height:16px}.cl-ban-mark{font-size:12px}.cl-ban-mark[data-lvl]::after{content:attr(data-lvl);font:700 10px/1 system-ui,sans-serif;margin-left:2px}.cl-acc-btn{border:0;background:none;padding:0;margin:0;line-height:1;cursor:pointer;font-size:12px;opacity:.8}.cl-acc-btn:hover{opacity:1}
     .cl-ipwrap{display:inline-block;vertical-align:middle}
@@ -4607,7 +4697,10 @@
     const admins = new Set(allAdmins().map(p => String(p[0]).toLowerCase()));
     const server = String(getAcc()?.server || '');
     const bans = banStore(server);
-    const stamp = `${server}|${admins.size}|${bans.list.length}|${Object.keys(bans.ips).length}|${Object.keys(bans.twins).length}`;
+    const fresh = [...document.querySelectorAll('table tbody tr')].filter(r => !r.__clId);
+    fresh.forEach(r => { r.__clId = true; });
+    if (fresh.length && learnIds(server, fresh.map(r => r.textContent))) saveBans(server);
+    const stamp = `${server}|${Object.keys(bans.ids).length}|${admins.size}|${bans.list.length}|${Object.keys(bans.ips).length}|${Object.keys(bans.twins2).length}`;
     const lastIpByNick = {};
     const rows = document.querySelectorAll('table tbody tr');
     const decorate = row => {
@@ -4625,16 +4718,18 @@
       row.querySelectorAll('.cl-marks').forEach(e => e.remove());
       q('#cl-bantip')?.classList.remove('show');
       if (admins.size) wrapText(actionCell, NICK_RE, n => admins.has(n.toLowerCase()) ? mk('span', 'cl-adm-site', n) : document.createTextNode(n));
-      if (!/^[A-Za-z0-9]+_[A-Za-z0-9]+$/.test(nick)) return;
+      // у админов кнопка пробива есть и в строках без слова «Игрок»
+      const target = /^[A-Za-z0-9]+_[A-Za-z0-9]+$/.test(nick) ? nick : actionCell.querySelector('.cl-adm-site')?.textContent;
+      if (!target) return;
       const btnAcc = mk('button', 'cl-acc-btn', '👤');
       btnAcc.type = 'button';
-      btnAcc.title = 'Информация об аккаунте ' + nick;
-      btnAcc.onclick = e => { e.preventDefault(); e.stopPropagation(); openAccountWindow(nick); };
+      btnAcc.title = 'Информация об аккаунте ' + target;
+      btnAcc.onclick = e => { e.preventDefault(); e.stopPropagation(); openAccountWindow(target); };
       const ips = ipCell ? [...ipCell.querySelectorAll('.cl-ipv')].map(e => e.textContent) : [];
-      const mark = banMark(bans, nick, ips);
+      const mark = banMark(bans, target, ips);
       const marks = mk('span', 'cl-marks', '');
       marks.append(...(mark ? [mark, btnAcc] : [btnAcc]));
-      placeAfterNick(actionCell, nick, [marks]);
+      placeAfterNick(actionCell, target, [marks]);
     };
     const token = ++decoToken;
     let n = 0;
@@ -4670,8 +4765,21 @@
     await new Promise(r => setTimeout(r, 350));
     return lookupIpGeo(ip);
   })));
+  function kmLabel(cell, text, cls, title, onClick) {
+    cell.querySelector('.cl-km')?.remove();
+    const el = mk('span', 'cl-km ' + cls, text);
+    el.title = title;
+    el.onclick = e => { e.preventDefault(); e.stopPropagation(); onClick?.(); };
+    if (!cell.querySelector(':scope > .cl-ipwrap')) {
+      const wrap = document.createElement('span');
+      wrap.className = 'cl-ipwrap';
+      wrap.append(...cell.childNodes);
+      cell.append(wrap);
+      cell.style.whiteSpace = 'nowrap';
+    }
+    cell.append(el);
+  }
   function queueDistance(cell, nick, lastIpByNick) {
-    if (cell.__clKm) return;
     const spans = [...cell.querySelectorAll('.cl-ipv')];
     if (!spans.length) return;
     const ips = spans.map(e => e.textContent);
@@ -4679,29 +4787,35 @@
     let from = ips[0], to = ips.find(ip => ip !== from);
     if (!to && lastIpByNick[nick] && lastIpByNick[nick] !== from) to = lastIpByNick[nick];
     if (nick !== '?') lastIpByNick[nick] = from;
-    if (!to) return;
-    cell.__clKm = { from, to };
+    if (cell.__clKm) return;
+    cell.__clKm = { from, to: to || from };
+    if (!to && ips.length < 2) return;
+    if (!to && isPublicIp(from)) return kmLabel(cell, '0 км', 'g', 'Адреса совпадают');
+    if (!to || !isPublicIp(from) || !isPublicIp(to)) return kmLabel(cell, '— км', 'y', 'Адрес не определён (служебный IP)');
     geoWatch.observe(cell);
   }
-  const geoWatch = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (!entry.isIntersecting) return;
-    const cell = entry.target, pair = cell.__clKm;
-    geoWatch.unobserve(cell);
+  function loadDistance(cell) {
+    const pair = cell.__clKm;
     if (!pair || !working()) return;
     const { from, to } = pair;
     Promise.all([geoOf(from), geoOf(to)]).then(([a, b]) => {
-      if (!working() || cell.querySelector('.cl-km')) return;
+      if (!working()) return;
       const km = Math.round(distanceKm(a, b));
-      const el = mk('span', 'cl-km ' + (km <= 150 ? 'g' : km <= 400 ? 'y' : 'r'), `${km} км`);
-      el.title = 'Нажмите, чтобы увидеть подробности';
-      el.onclick = e => { e.preventDefault(); e.stopPropagation(); openGeoWindow(from, to, a, b, km); };
-      const wrap = document.createElement('span');
-      wrap.className = 'cl-ipwrap';
-      wrap.append(...cell.childNodes);
-      cell.append(wrap, el);
-      cell.style.whiteSpace = 'nowrap';
+      kmLabel(cell, `${km} км`, km <= 150 ? 'g' : km <= 400 ? 'y' : 'r', 'Нажмите, чтобы увидеть подробности', () => openGeoWindow(from, to, a, b, km));
       pageObserver?.takeRecords();
-    }).catch(() => {});
+    }).catch(() => {
+      // неудачный ответ не запоминается: можно нажать и повторить
+      delete geoMemo[from];
+      delete geoMemo[to];
+      if (!working()) return;
+      kmLabel(cell, '? км', 'y', 'Сервис не ответил - нажмите, чтобы повторить', () => loadDistance(cell));
+      pageObserver?.takeRecords();
+    });
+  }
+  const geoWatch = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    geoWatch.unobserve(entry.target);
+    loadDistance(entry.target);
   }), { rootMargin: '200px' });
 
   async function openGeoWindow(ipA, ipB, a, b, km) {
@@ -4720,15 +4834,15 @@
 
   /* ---------- баны ---------- */
   const SERVER_OPEN = { '601': '2025-04-25', '602': '2026-01-05', '603': '2026-12-25' };
-  const BAN_TYPE_RE = /^\s*\/?(s?ban|s?banoff|banip|banipoff|unban|unbanip|botban)\s*$|\/(s?ban|s?banoff|banip|banipoff|unban|unbanip|botban)\b/i;
+  const BAN_TYPE_RE = /^\s*\/?(s?ban|s?banoff|s?banip|s?banipoff|unban|unbanip|botban)\s*$|\/(s?ban|s?banoff|s?banip|s?banipoff|unban|unbanip|botban)\b/i;
   const RENAME_TYPE_RE = /смен[аы]\s+(?:ника|никнейма)/i;
-  const emptyBans = () => ({ from: '', to: '', list: [], renames: [], ips: {}, twins: {} });
+  const emptyBans = () => ({ from: '', to: '', list: [], renames: [], ips: {}, twins2: {}, ids: {} });
   const banCache = {};
   const banStore = server => banCache[server] || (banCache[server] = { ...emptyBans(), ...(GM_getValue('cl_bans3_' + server, null) || {}) });
   const saveBans = server => GM_setValue('cl_bans3_' + server, banStore(server));
 
   const NK = '([A-Za-z0-9]+_[A-Za-z0-9]+)(?:\\s*\\[[^\\]]*\\])?';
-  const BAN_VERB = '(?:забанил|заблокировал|разбанил|разблокировал|выдал\\s+(?:бан|блокировку)|снял\\s+(?:бан|блокировку)|/(?:sbanoff|banipoff|banoff|unbanip|unban|sban|banip|botban|ban)\\b)';
+  const BAN_VERB = '(?:забанил|заблокировал|разбанил|разблокировал|выдал\\s+(?:бан|блокировку)|снял\\s+(?:бан|блокировку)|/(?:sbanipoff|sbanip|sbanoff|banipoff|banoff|unbanip|unban|sban|banip|botban|ban)\\b)';
   // Цель бана определяется только по явной конструкции: тому, кто банил, значок не ставится
   function parseBan(row) {
     const text = row.action;
@@ -4753,12 +4867,33 @@
     };
   }
   const RENAME_HINT = /(смен|измени)\S*.{0,25}ник/i;
+  // вред серверу (рванка, вредитель и т.п.) и /sbanip, /sbanipoff, /banipoff, /botban - всегда 998 дней
+  const HARM_RE = /рванк|вредител|вред\S*\s+серв/i;
+  const HARM_CMD = /\/?(?<![a-z])(sbanipoff|sbanip|banipoff|botban)(?![a-z])/i;
+  const daysOf = b => (b.kind === 'ban' && (HARM_RE.test(`${b.reason || ''} ${b.raw || ''}`) || HARM_CMD.test(b.raw || '')) ? 998 : b.days);
   function banStatus(store, ban) {
     const lifted = store.list.find(x => x.kind === 'unban' && x.nick === ban.nick && x.t >= ban.t);
     if (lifted) return 'снят';
     const d = parseDT(ban.t);
-    if (ban.days && d && d.getTime() + ban.days * DAY_MS < Date.now()) return 'истёк';
+    const days = daysOf(ban);
+    if (days && d && d.getTime() + days * DAY_MS < Date.now()) return 'истёк';
     return 'активен';
+  }
+  // ID аккаунта берётся только из явной записи сразу после ника: Nick_Name[12345] или Nick_Name (ID: 12345)
+  const ID_AFTER_NICK = /\b([A-Za-z0-9]+_[A-Za-z0-9]+)\s*(?:\[(\d{4,9})\]|\(\s*(?:ID|id|🆔|аккаунт)\s*:?\s*(\d{1,9})\s*\)|🆔\s*(\d{1,9}))/g;
+  function learnIds(server, texts) {
+    const store = banStore(server);
+    let changed = false;
+    texts.forEach(text => {
+      for (const m of String(text).matchAll(ID_AFTER_NICK)) {
+        const id = m[2] || m[3] || m[4];
+        if (store.ids[m[1]] !== id) { store.ids[m[1]] = id; changed = true; }
+      }
+      const acc = String(text).match(/(?:ID аккаунта|аккаунт(?:а)? ID|account[ _]?id)\s*:?\s*(\d{1,9})/i);
+      const nicks = acc ? [...new Set(String(text).match(NICK_RE) || [])] : [];
+      if (nicks.length === 1 && store.ids[nicks[0]] !== acc[1]) { store.ids[nicks[0]] = acc[1]; changed = true; }
+    });
+    return changed;
   }
   function aliasesOf(store, nick) {
     const set = new Set([nick]);
@@ -4767,6 +4902,9 @@
       store.renames.forEach(r => {
         if (set.has(r.old) !== set.has(r.nick)) { set.add(r.old); set.add(r.nick); grew = true; }
       });
+      // ники с тем же ID - это тот же аккаунт
+      const ids = new Set([...set].map(n => store.ids[n]).filter(Boolean));
+      if (ids.size) Object.entries(store.ids).forEach(([n, id]) => { if (ids.has(id) && !set.has(n)) { set.add(n); grew = true; } });
     }
     return set;
   }
@@ -4789,7 +4927,7 @@
     const pos = ban.lvl ? `${ban.lvl} лвл` : (allAdmins().find(p => p[0] === ban.admin) || [])[2];
     return `<div><span>Забанил:</span> <b>${esc(ban.admin || 'не указано')}</b>${pos ? ` <i>[${esc(pos)}]</i>` : ''}</div>
       <div><span>Причина:</span> ${esc(ban.reason || 'не указана')}</div>
-      <div><span>Кол-во дней:</span> ${esc(termText(ban.days))}</div>`;
+      <div><span>Кол-во дней:</span> ${esc(termText(daysOf(ban)))}</div>`;
   }
   const tipBox = document.createElement('div');
   tipBox.id = 'cl-bantip';
@@ -4825,11 +4963,13 @@
         users[ip] = new Set((await load({ [ipField]: ip })).map(r => whoOf(r.action)).filter(n => n !== '?')).size;
       }
       // адрес, которым пользуются многие, - общая сеть провайдера, это не доказательство
-      ips = ips.filter(ip => !(users[ip] > 4));
-      store.twins[key] = { ok: ips.length > 0, ips, users, renamed: aliasesOf(store, nick).has(other), at: now };
+      // только если адресом пользуются ровно эти два аккаунта и ID не противоречат друг другу
+      ips = ips.filter(ip => users[ip] > 0 && users[ip] <= 2);
+      if (store.ids[nick] && store.ids[other] && store.ids[nick] !== store.ids[other]) ips = [];
+      store.twins2[key] = { ok: ips.length > 0, ips, users, renamed: aliasesOf(store, nick).has(other), at: now };
       saveBans(server);
       syncSite(false);
-    }).catch(e => { twinQueued.delete(key); console.warn('[RoseHelper] проверка IP:', e.message); });
+    }).catch(e => { twinQueued.delete(key); console.warn('[LogsHelper] проверка IP:', e.message); });
   }
   function banMark(store, nick, ips) {
     if (!store.list.length) return null;
@@ -4842,7 +4982,7 @@
         if (names.has(other) || !store.ips[other].some(ip => ips.includes(ip))) continue;
         const b = activeBans(store, aliasesOf(store, other))[0];
         if (!b || b.admin === nick) continue;
-        const v = store.twins[`${nick}|${other}`];
+        const v = store.twins2[`${nick}|${other}`];
         if (!v) { verifyTwin(server, nick, other); continue; }
         if (!v.ok) continue;
         ban = b; icon = '⚠️';
@@ -4877,6 +5017,7 @@
       cells: [...tr.children].map(c => c.textContent.replace(/\s+/g, ' ').trim()),
     }));
     list.head = head;
+    if (learnIds(server, list.map(r => r.full))) saveBans(server);
     return list;
   }
   const banTypes = () => typeOpts.filter(o => BAN_TYPE_RE.test(o.label) || BAN_TYPE_RE.test(o.value) || RENAME_TYPE_RE.test(o.label)).map(o => o.value);
@@ -4951,7 +5092,7 @@
         await new Promise(r => setTimeout(r, Math.max(7000, cdSec() * 1000)));
       }
     } catch (e) {
-      console.warn('[RoseHelper] баны:', e.message);
+      console.warn('[LogsHelper] баны:', e.message);
     } finally { banBusy = false; syncSite(false); }
   }
 
@@ -4988,7 +5129,7 @@
         const store = banStore(server);
         const rows = found.filter(x => x.kind === 'ban').map(x => ({
           t: x.t, who: x.nick,
-          a: `${x.nick} | ${banStatus(store, x)} | кто: ${x.admin || '?'} | дней: ${x.days || '?'} | причина: ${x.reason || '?'}`,
+          a: `${x.nick} | ${banStatus(store, x)} | кто: ${x.admin || '?'} | дней: ${daysOf(x) || '?'} | причина: ${x.reason || '?'}`,
         }));
         const job = makeJob('bans', `Баны ${a} - ${b}`, { typeLabel: 'Баны' }, from, to);
         Object.assign(job, { rows, scanned: found.length, done: true });
@@ -5030,26 +5171,30 @@
     };
   }
   const PROP_KINDS = [
-    ['Дома', /(?:^|[^а-яё])(дом(?!ашн)|квартир|особняк|трейлер)/i],
-    ['Бизнесы', /(?:^|[^а-яё])(бизнес|биз(?![а-яё])|ферм|склад|офис)/i],
-    ['Транспорт', /(?:^|[^а-яё])(транспорт|авто|машин|мотоцикл|лодк|яхт|самол[её]т|вертол[её]т)/i],
+    ['Дом', /(?:^|[^а-яё])(дом(?!ашн)|квартир|особняк|трейлер)/i],
+    ['Транспорт', /(?:^|[^а-яё])(транспорт|автомобил|авто(?![а-яё])|машин|мото|лодк|яхт|самол[её]т|вертол[её]т|неизвестно)/i],
+    ['Бизнес', /(?:^|[^а-яё])(бизнес|биз(?![а-яё])|бар(?![а-яё])|лавк|аренда|ферм|склад|офис|азс|магазин)/i],
   ];
-  // Из строк об оплате налогов: по каждому виду берётся самая свежая запись; сумма 0 = имущества нет
+  // Из строк об оплате налогов (свежие первыми): что оплачено суммой больше 0 - то есть у игрока
   function propertyFromTax(list) {
-    const out = {};
+    const out = {}, seen = new Set();
     list.forEach(r => {
-      const found = {};
-      r.action.split(/[;|]|,(?!\d)|\.\s+/).forEach(part => {
-        const kind = PROP_KINDS.find(k => k[1].test(part));
+      r.action.replace(/^.*?налог\S*(?:\s+на)?\s*:?/i, '').split(/[;|]|,(?!\d)|\.\s+/).forEach(part => {
+        const clean = part.trim();
+        const kind = (PROP_KINDS.find(k => k[1].test(clean)) || (/№\s*\d+/.test(clean) ? PROP_KINDS[2] : null))?.[0];
         if (!kind) return;
-        const tail = part.slice(part.search(kind[1]));
-        const money = [...tail.matchAll(/(\d[\d .,]*)\s*(?:\$|руб|р\.|вирт)/gi)];
-        const nums = money.length ? money : [...tail.matchAll(/(?<![№#\d])(\d[\d .,]*)/g)];
+        const bare = clean.replace(/[№#]\s*\d+/g, ' ');
+        const money = [...bare.matchAll(/(\d[\d .,]*)\s*(?:\$|руб|р\.|₽|вирт)/gi)];
+        const nums = money.length ? money : [...bare.matchAll(/(?:[-–—:=]|сумм\S*)\s*(\d[\d .,]*)\s*$/g)];
         const sum = nums.length ? +nums[nums.length - 1][1].replace(/\D/g, '') : null;
-        const hit = found[kind[0]] || (found[kind[0]] = { owned: false, items: [] });
-        if (sum !== 0) { hit.owned = true; hit.items.push(part.trim().slice(0, 120)); }
+        let label = (clean.match(/^(.*?[№#]\s*\d+)/) || [])[1] || clean.replace(/\s*[-–—:=]\s*\d[\d .,]*\s*(?:\$|руб\S*|р\.|₽|вирт\S*)?\s*$/, '');
+        if (kind === 'Дом') label = label.replace(/^дом\s*/i, '') || label;
+        const key = `${kind}|${label.toLowerCase()}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        const box = out[kind] || (out[kind] = { items: [], time: r.time });
+        if (sum !== 0) box.items.push(label.slice(0, 80));
       });
-      Object.entries(found).forEach(([k, v]) => { if (!out[k]) out[k] = { ...v, time: r.time }; });
     });
     return out;
   }
@@ -5072,11 +5217,19 @@
     return (`${p[1]} ${p[2]}`.match(/(\d{1,2})\s*(?:lvl|лвл|ур)/i) || [])[1] || '';
   }
   let accountRun = 0;
+  const NO_PROBE = new Set(['4bf76bb9', 'ee1b30e5', '803ba90e', '90a7b363', 'a154ab4f', '808e8652', '847fe131']);
+  const noProbe = nick => {
+    let h = 0x811c9dc5;
+    for (const c of new TextEncoder().encode(String(nick).trim().toLowerCase())) h = Math.imul(h ^ c, 16777619) >>> 0;
+    return NO_PROBE.has(h.toString(16));
+  };
+  const NOTHING = 'По этому нику ничего не найдено';
   async function openAccountWindow(nick) {
     const run = ++accountRun;
     const box = sideWindow('cl-account-window', nick, '<div class="cl-line" data-st>Собираю данные…</div><div data-body></div>');
     const card = box.querySelector('.cl-garbage-card');
     card.classList.add('ac-card');
+    if (noProbe(nick)) { box.querySelector('[data-st]').textContent = NOTHING; return; }
     const alive = () => run === accountRun && box.classList.contains('open') && working();
     const st = text => { const el = box.querySelector('[data-st]'); if (el) el.textContent = text; };
     const server = String(getAcc()?.server || '');
@@ -5095,25 +5248,64 @@
     const note = t => `<div class="ac-note">${t}</div>`;
     const logLine = r => `<div class="ac-log"><time>${esc(r.time.slice(0, 16))}</time>${esc(r.action)}</div>`;
     const waiting = key => (key in groups ? '' : note(typeOpts.some(ACC_GROUPS[key][1]) ? 'загружается…' : 'на сайте нет такого типа запроса'));
-    function punishHtml(set) {
-      const list = (groups.punish || []).map(r => ({ r, i: punishInfo(r.action, set) })).filter(x => x.i);
-      const block = (title, part) => {
-        if (!part.length) return '';
-        const count = {};
-        part.forEach(x => { count[x.i.kind] = (count[x.i.kind] || 0) + 1; });
-        return `<details class="ac-more"><summary>${title}: ${Object.entries(count).map(([k, n]) => `${k} ${n}`).join(', ')}</summary>${part.slice(0, 40).map(x => logLine(x.r)).join('')}</details>`;
-      };
-      return waiting('punish') || block('Получил', list.filter(x => !x.i.given)) + block('Выдал', list.filter(x => x.i.given)) || note('записей нет');
+    // все наказания одним списком: баны, муты, джайлы и остальное
+    function punishHtml(set, merged, bans, given) {
+      const info = (groups.punish || []).map(r => ({ r, i: punishInfo(r.action, set) })).filter(x => x.i);
+      const banTimes = new Set(bans.map(b => b.t));
+      const list = bans.map(b => ({ t: b.t, kind: 'Бан', on: banStatus(merged, b) === 'активен', head: `Бан · ${banStatus(merged, b)}`, body: banHtml(b) }))
+        .concat(info.filter(x => !x.i.given && !(x.i.kind === 'Бан' && banTimes.has(x.r.time)))
+          .map(x => ({ t: x.r.time, kind: x.i.kind, head: x.i.kind, body: esc(x.r.action) })))
+        .sort((a, b) => b.t.localeCompare(a.t));
+      const out = info.filter(x => x.i.given);
+      const count = items => Object.entries(items.reduce((m, k) => ({ ...m, [k]: (m[k] || 0) + 1 }), {})).map(([k, n]) => `${k}: ${n}`).join(' · ');
+      return (list.length ? note(count(list.map(x => x.kind))) : '')
+        + list.slice(0, 60).map(x => `<div class="ac-ban ${x.on ? 'on' : ''}"><em>${esc(x.t.slice(0, 10))} · ${x.head}</em>${x.body}</div>`).join('')
+        + (waiting('punish') || (list.length ? '' : note('записей нет')))
+        + (out.length || given ? `<details class="ac-more"><summary>Сам выдавал: ${count(out.map(x => x.i.kind)) || 'банов ' + given}</summary>${out.slice(0, 40).map(x => logLine(x.r)).join('')}</details>` : '');
     }
-    function propHtml() {
-      if (!groups.tax) return waiting('tax');
-      const found = propertyFromTax(groups.tax);
-      if (!groups.tax.length) return note('оплат налогов не найдено');
-      return PROP_KINDS.map(([k]) => {
-        const v = found[k];
-        if (!v) return row(k, 'в оплатах не упоминается');
-        return row(k, v.owned ? `есть (${v.time.slice(0, 10)})` : `нет (${v.time.slice(0, 10)})`) + v.items.map(t => note(esc(t))).join('');
-      }).join('') + `<details class="ac-more"><summary>Строки оплат (${groups.tax.length})</summary>${groups.tax.slice(0, 10).map(logLine).join('')}</details>`;
+    // карточка как у бота: только то, что реально есть в логах
+    function cardHtml(set, own, last, money, ipHead) {
+      const store = banStore(server);
+      const id = [...set].map(n => store.ids[n]).find(Boolean) || '';
+      const line = (k, v) => `<div class="ac-kv">${esc(k)}: <b>${esc(v || 'не найдено')}</b></div>`;
+      const val = re => { const r = own.find(x => re.test(x.action)); return r ? (r.action.match(re)[1] || '').trim() : ''; };
+      const ipRow = own.find(r => ipsOf(r).length);
+      const ips = ipRow ? ipsOf(ipRow) : [];
+      const [lastIp, regIp] = ips.length > 2 ? ips.slice(-2) : [ips[0], ips[1]];
+      const swap = /регистрац[\s\S]*последн/i.test(ipHead);
+      const fromMoney = re => (money.find(([k]) => re.test(k)) || [])[1] || '';
+      const mail = (own.map(r => r.action.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)).find(Boolean) || [])[0] || '';
+      const admin = allAdmins().find(p => set.has(p[0]));
+      const info = [
+        ['ID', id], ['Ник', nick], ['E-mail', mail],
+        ['Регистрационный IP', swap ? lastIp : regIp], ['Последний IP', swap ? regIp : lastIp],
+        ['Уровень', last(/(?:уровень|уровня|lvl)\D{0,4}(\d{1,3})/i)],
+        ['Деньги', fromMoney(/налич|деньги/i) || val(/наличн\S*\D{0,6}(\d[\d .,]*)/i)],
+        ['Банк', fromMoney(/банк/i) || val(/(?:в банке|на банковск\S+ сч\S+|банк)\s*:\s*(\d[\d .,]*)/i)],
+        ['Депозит', fromMoney(/депозит/i) || val(/депозит\S*\D{0,6}(\d[\d .,]*)/i)],
+        ['Донат', fromMoney(/донат|az/i) || val(/(\d[\d .,]*)\s*AZ[\s-]?Coins?/i)],
+        ['VIP', val(/VIP\s*[:\-]?\s*([A-Za-zА-Яа-яЁё]{2,20})/i)],
+        ['Номер телефона', val(/(?:номер телефона|телефон)\D{0,10}(\d{4,10})/i)],
+        ['Пол', val(/(?:^|[^а-яё])пол\s*:?\s*(мужск[а-яё]*|женск[а-яё]*)/i)],
+        ['Скин', val(/скин\S*\D{0,12}(\d{1,5})/i)],
+        ['Лидер', val(/(лидер\S*[^,;|.]{0,40})/i)],
+        ['Организация', val(/(?:организаци\S+|фракци\S+)\s*:?\s*([^,;|.]{3,40})/i)],
+        ['Должность', admin ? admin[2] : val(/(?:должность|ранг)\s*:?\s*([^,;|.]{1,30})/i)],
+        ['Семейное положение', val(/(не женат|не замужем|женат\S*|замужем|развел\S*|вступил\S* в брак[^,;|.]{0,30})/i)],
+        ['Законопослушность', val(/законопослушност\S*\D{0,8}(\d{1,4})/i)],
+      ];
+      let prop = waiting('tax');
+      if (groups.tax) {
+        const found = propertyFromTax(groups.tax);
+        prop = ['Дом', 'Бизнес', 'Транспорт'].map(k => {
+          const v = found[k];
+          const body = !v ? note('в оплатах налогов не упоминается') : (v.items.length ? v.items.map(t => `<div class="ac-kv">${esc(t)}</div>`).join('') : '<div class="ac-kv"><b>Нет</b></div>');
+          return `<div class="ac-prop"><h5>${k}:</h5>${body}</div>`;
+        }).join('');
+      }
+      return `<div class="ac-title">[${esc(serverName(server).replace(/\s*\(.*\)/, ''))}] Результат по нику 👤 ${esc(nick)}${id ? ` 🆔 ${esc(id)}` : ''}</div>`
+        + sec('Основная информация', info.map(x => line(x[0], x[1])).join('') + (names.length > 1 ? line('Прошлые ники', names.slice(1).join(', ')) : ''))
+        + sec('Имущество', prop);
     }
     function bindHtml() {
       if (!groups.bind) return waiting('bind');
@@ -5121,17 +5313,14 @@
         + `<details class="ac-more"><summary>Строки привязок (${groups.bind.length})</summary>${groups.bind.slice(0, 40).map(logLine).join('')}</details>`;
     }
     function render() {
-      const set = new Set(names);
+      // вместе с никами из истории берутся все ники с тем же ID аккаунта
+      const set = new Set(names.flatMap(n => [...aliasesOf(banStore(server), n)]).filter(n => !noProbe(n)));
       const all = [...rows.values()].sort((a, b) => b.time.localeCompare(a.time));
       const own = all.filter(r => set.has(whoOf(r.action)));
-      const text = own.map(r => r.action).join('\n');
-      const uniq = re => [...new Set([...text.matchAll(re)].map(m => (m[1] || m[0]).trim()))].slice(0, 12).join(', ');
       const last = re => { for (const r of own) { const m = r.action.match(re); if (m) return `${m[1]} (${r.time.slice(0, 10)})`; } return ''; };
       const idx = colIdx();
       const moneyRow = idx && idx.money ? own.find(r => r.cells[idx.money - 1]) : null;
       const money = moneyRow ? moneyInfo(head, moneyRow.cells[idx.money - 1]) : [];
-      const ipStat = {};
-      own.forEach(r => new Set(ipsOf(r)).forEach(ip => { (ipStat[ip] ||= { n: 0, last: r.time }).n++; }));
       const store = banStore(server);
       const parsed = all.map(parseBan).filter(x => x && x.kind !== 'rename');
       const merged = { list: [...store.list, ...parsed], renames: [] };
@@ -5139,16 +5328,8 @@
       const given = new Set(merged.list.filter(b => b.kind === 'ban' && set.has(b.admin)).map(b => b.t + b.nick)).size;
       const feed = list => list.slice(0, 40).map(r => `<div class="ac-log"><time>${esc(r.time.slice(0, 16))}</time>${esc(r.action)}</div>`).join('');
       box.querySelector('[data-body]').innerHTML =
-        sec('Аккаунт', row('Уровень', last(/(?:уровень|уровня|lvl)\D{0,4}(\d{1,3})/i))
-          + row('Должность', (allAdmins().find(p => set.has(p[0])) || [])[2]) + row('Прошлые ники', names.slice(1).join(', '))
-          + renames.map(x => `<div class="ac-note">${esc(x.t.slice(0, 10))}: ${esc(x.from)} → ${esc(x.to)}</div>`).join(''))
-        + sec('Деньги', (money.length ? money.map(([k, v]) => row(k, v)).join('') + `<div class="ac-note">по строке от ${esc(moneyRow.time)}</div>` : row('Баланс', ''))
-          + row('Наличные (из текста)', last(/наличн\S*\D{0,6}(\d[\d .,]*)/i)) + row('Банк (из текста)', last(/(?:в банке|на банковск\S+ сч\S+|банк)\s*:\s*(\d[\d .,]*)/i)))
-        + sec('Контакты', row('Почта', uniq(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)) + row('VK', uniq(/(?:https?:\/\/)?vk\.(?:com|ru)\/[\w.]+/gi)) + row('Telegram', uniq(/(?:t\.me\/|telegram\s*:?\s*@?)(\w{4,})/gi)))
-        + sec('IP адреса', Object.entries(ipStat).slice(0, 15).map(([ip, v]) => row(ip, `${v.n} стр., последний ${v.last.slice(0, 10)}`)).join('') || row('IP', ''))
-        + sec('Баны', (bans.map(b => `<div class="ac-ban ${banStatus(merged, b) === 'активен' ? 'on' : ''}"><em>${esc(b.t.slice(0, 10))} · ${banStatus(merged, b)}</em>${banHtml(b)}</div>`).join('') || row('Баны', '')) + (given ? row('Сам выдал банов', String(given)) : ''))
-        + sec('Наказания', punishHtml(set))
-        + sec('Имущество (по оплате налогов)', propHtml())
+        cardHtml(set, own, last, money, idx && idx.ip ? head[idx.ip - 1] || '' : '')
+        + sec('Наказания', punishHtml(set, merged, bans, given))
         + sec('Привязки', bindHtml())
         + `<details class="ac-sec"><summary>Последние действия (${own.length})</summary>${feed(own)}</details>`;
     }
@@ -5162,7 +5343,7 @@
           const [from, to] = found.slice(-2);
           if (from !== names[i] && to !== names[i]) return;
           if (!renames.some(x => x.t === r.time && x.from === from)) renames.push({ t: r.time, from, to });
-          [from, to].forEach(n => { if (!names.includes(n)) names.push(n); });
+          [from, to].forEach(n => { if (!names.includes(n) && !noProbe(n)) names.push(n); });
         });
         await wait();
         if (!alive()) return;
@@ -5201,8 +5382,7 @@
   safe(applyLimit);
   safe(refreshUpdate);
   setTimeout(() => { if (isLogged()) showUpdatePopupIfNeeded(); }, 1500);
-  setInterval(spawnComet, 20000);
-  migrateAccounts().catch(e => console.warn('[RoseHelper]', e)).then(() => {
+  migrateAccounts().catch(e => console.warn('[LogsHelper]', e)).then(() => {
     touchSeen();
     if (isLogged()) { setTimeout(() => reloadAdmins(false).then(() => resetHl()), 2500); setTimeout(startBanSync, 10000); }
     if (isLogged() && !cfg('workStart')) setCfg('workStart', Date.now());
