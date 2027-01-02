@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LogsHelper - Rodina RP
 // @namespace    customlogs.rodina
-// @version      7.1.0
+// @version      7.5.0
 // @description  LogsHelper - релизная версия: поиск, логи, профиль и инструменты Rodina RP
 // @match        https://rodina.logsparser.info/*
 // @grant        GM_getValue
@@ -13,8 +13,8 @@
 // @connect      ipinfo.io
 // @connect      api.ipinfo.io
 // @run-at       document-end
-// @updateURL    https://raw.githubusercontent.com/malverose/customlogs/main/customlogs.user.js
-// @downloadURL  https://raw.githubusercontent.com/malverose/customlogs/main/customlogs.user.js
+// @updateURL    https://raw.githubusercontent.com/customkaa/customlogs/main/customlogs.user.js
+// @downloadURL  https://raw.githubusercontent.com/customkaa/customlogs/main/customlogs.user.js
 // ==/UserScript==
 
 (function () {
@@ -26,10 +26,10 @@
      НАСТРОЙКИ
      ========================================================= */
   // Пользователь видит «1.0». Служебный номер (@version и VERSION_NUM) только растёт: по нему идут обновления.
-  const RELEASE = '1.0';
+  const RELEASE = '1.2';
   const VERSION = 'v' + RELEASE;
-  const VERSION_NUM = '7.1.0';
-  const UPDATE_URL = 'https://raw.githubusercontent.com/malverose/customlogs/main/customlogs.user.js';
+  const VERSION_NUM = '7.5.0';
+  const UPDATE_URL = 'https://raw.githubusercontent.com/customkaa/customlogs/main/customlogs.user.js';
 
   const OWNER_NICK = 'custom';
   const OWNER_PASS = '22222';
@@ -133,19 +133,17 @@
     return match ? match[1] : '';
   }
   const PALETTE = [
-    ['Черный', '#000000'], ['Белый', '#ffffff'], ['Красный', '#ef4444'],
-    ['Темно-синий', '#1e3a8a'], ['Розовый', '#ec4899'], ['Фиолетовый', '#8b5cf6'],
+    ['Черный', '#000000'], ['Белый', '#ffffff'], ['Кровавый', '#a80000'], ['Розовый', '#ec4899'],
   ];
+  // убранные цвета у тех, кто их уже выбрал, заменяются на ближайший из оставшихся
+  const OLD_COLORS = { '#ef4444': '#a80000', '#1e3a8a': '#000000', '#8b5cf6': '#000000' };
   const DEF_THEME = {
     accent: { g: false, c1: '#000000', c2: '#3b82f6' },
     panel: { g: false, c1: '#ffffff', c2: '#e5e7eb' },
     hover: { g: false, c1: '#000000', c2: '#ec4899' },
   };
-  const STOCK_THEME = {
-    accent: { g: false, c1: '#ffffff', c2: '#ffffff' },
-    panel: { g: false, c1: '#000000', c2: '#000000' },
-    hover: { g: false, c1: '#ffffff', c2: '#ffffff' },
-  };
+  // стоковый вид: белый фон, чёрная обводка и наведение
+  const STOCK_THEME = DEF_THEME;
   const THEME_LABELS = { accent: 'Цвет меню', panel: 'Фон меню', hover: 'Наведение' };
 
 
@@ -181,6 +179,33 @@
 
   /* ---------- История версий ---------- */
   const CHANGELOG = [
+    { version: '1.2', date: '02.01.2027', name: 'Профиль и достижения', items: [
+      { type: 'Добавлено', text: 'Достижения в профиле с уведомлением о получении' },
+      { type: 'Изменено', text: 'Уведомления в готическом стиле с пауком' },
+      { type: 'Изменено', text: 'Фон профиля без баннера красится под цвет роли' },
+      { type: 'Исправлено', text: 'Подсказка бана не пропадает при наведении' },
+      { type: 'Исправлено', text: 'Кнопки на сайте без свечения вокруг надписей' },
+      { type: 'Исправлено', text: 'Плашка огонька больше не уходит за меню' },
+      { type: 'Добавлено', text: 'Выключатель снега в настройках профиля' },
+      { type: 'Изменено', text: 'Новый профиль: баннер, статистика, быстрые кнопки' },
+      { type: 'Изменено', text: 'Боковое меню из значков без подписей' },
+      { type: 'Изменено', text: 'Шапка меню красится в цвет фона меню' },
+      { type: 'Изменено', text: 'Новые уведомления с полосой времени' },
+      { type: 'Изменено', text: 'Администраторы в логах выделяются светло-серым' },
+      { type: 'Исправлено', text: 'Значок бана стоит дальше от ника и не пропадает при наведении' },
+      { type: 'Удалено', text: 'Кнопка пробива около ника на сайте логов' },
+    ] },
+    { version: '1.1', date: '02.01.2027', name: 'Оптимизация и минимализм', items: [
+      { type: 'Исправлено', text: 'Меню и окна скрипта больше не лагают при перетаскивании' },
+      { type: 'Исправлено', text: 'Галочка отключает уведомление о безопасности при входе' },
+      { type: 'Исправлено', text: '«Стоковый вид»: белый фон, чёрная обводка и наведение' },
+      { type: 'Исправлено', text: 'Название LogsHelper всегда белое на тёмной шапке' },
+      { type: 'Изменено', text: 'Уведомления стали минималистичнее' },
+      { type: 'Изменено', text: 'Расстояние между IP показывается один раз на подряд идущие записи аккаунта' },
+      { type: 'Изменено', text: 'Цвета меню: красный стал кровавым, синий и фиолетовый убраны' },
+      { type: 'Изменено', text: 'Вкладки выглядят единообразно и удобнее' },
+      { type: 'Удалено', text: 'Новогодний режим, гирлянды, иней, сугроб и счётчик дней: остался только снег' },
+    ] },
     { version: '1.0', date: '31.12.2026', name: 'Релиз LogsHelper', global: true, items: [
       { type: 'Добавлено', text: 'Режимы нового года: «Мощный ПК», «Обычный», «Только снег», «Выкл»' },
       { type: 'Добавлено', text: 'Предупреждение о паролях и условиях при нажатии «Войти» и «Создать аккаунт»' },
@@ -321,7 +346,7 @@
     fx: 'cl_fx', jobs: 'cl_jobs', mechF: 'cl_mech_f', adminCache: 'cl_admin_cache', adminServers: 'cl_admin_servers',
     posVer: 'cl_pos_ver', ownerInit: 'cl_owner_init', roleFix: 'cl_role_fix',
     char: 'cl_char', charTheme: 'cl_char_theme', btnScale: 'cl_btn_scale', warnOff: 'cl_warn_off',
-    workStart: 'cl_work_start', garbage: 'cl_garbage_settings', notify: 'cl_notify_settings', autoLogin: 'cl_auto_login', newYear: 'cl_new_year',
+    workStart: 'cl_work_start', garbage: 'cl_garbage_settings', notify: 'cl_notify_settings', autoLogin: 'cl_auto_login', snow: 'cl_snow',
   };
   const DEF = {
     btnPos: null, panelPos: null, panelSize: null,
@@ -336,7 +361,7 @@
     jobs: [], adminCache: null, adminServers: {},
     mechF: { brand: '', accName: '', type: '', auto: [0, 0], biz: [0, 0], acc: [0, 0], trans: [0, 0], lvl: [0, 0] },
     posVer: 0, ownerInit: 0, roleFix: 0, char: 'makima', charTheme: true, btnScale: 1.3, warnOff: false,
-    workStart: 0, autoLogin: false, newYear: true,
+    workStart: 0, autoLogin: false, snow: true,
     garbage: { on: true, krya: true, greenhouse: true, banner: true, paypass: true, oldVersion: true, promo: true, shards: true, newbie: true, iyt: true, traffic: true, parking: true, priority: true },
     notify: { enabled: true, side: 'left', style: 'slide', duration: 5 },
   };
@@ -449,24 +474,7 @@
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:clLoop 4s linear infinite}
   .cl-title > span{font-size:13px;color:var(--cl-muted)}
   .cl-homever{font:700 12px/1 Consolas,monospace;color:var(--cl-muted);padding:5px 8px;border-radius:7px;border:1px solid color-mix(in srgb,var(--cl-accent) 35%,transparent)}
-  /* Объёмный снежный валик вдоль верхнего края шапки меню. */
-  #cl-panel .cl-head{position:relative;isolation:isolate;overflow:visible}
-  #cl-panel .cl-head::before{content:'';position:absolute;z-index:2;left:0;right:0;top:-2px;height:18px;pointer-events:none;
-    background:
-      radial-gradient(ellipse 9% 85% at 5% 100%,#fff 0 62%,rgba(244,250,255,.96) 76%,transparent 80%),
-      radial-gradient(ellipse 13% 100% at 19% 100%,#fff 0 58%,rgba(232,243,252,.98) 78%,transparent 82%),
-      radial-gradient(ellipse 12% 88% at 35% 100%,#fff 0 62%,rgba(239,247,255,.98) 78%,transparent 82%),
-      radial-gradient(ellipse 14% 100% at 53% 100%,#fff 0 58%,rgba(228,241,252,.98) 78%,transparent 82%),
-      radial-gradient(ellipse 12% 90% at 71% 100%,#fff 0 60%,rgba(241,248,255,.98) 78%,transparent 82%),
-      radial-gradient(ellipse 15% 100% at 89% 100%,#fff 0 58%,rgba(230,242,252,.98) 78%,transparent 82%),
-      linear-gradient(180deg,rgba(255,255,255,.98),rgba(226,239,250,.96));
-    background-blend-mode:screen;
-    filter:drop-shadow(0 3px 2px rgba(0,0,0,.28)) drop-shadow(0 1px 5px rgba(235,247,255,.55));
-    clip-path:polygon(0 0,100% 0,100% 70%,96% 82%,91% 68%,86% 93%,80% 75%,74% 91%,68% 68%,61% 90%,55% 72%,48% 94%,41% 72%,34% 90%,27% 68%,20% 91%,14% 72%,8% 90%,3% 70%,0 82%)}
-  #cl-panel .cl-head::after{content:'';position:absolute;z-index:2;left:0;right:0;top:0;height:5px;pointer-events:none;
-    background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.75) 55%,transparent 100%);
-    filter:blur(.5px);opacity:.95}
-  #cl-panel .cl-head>*{position:relative;z-index:1}
+  #cl-panel .cl-head{position:relative}
   #cl-panel #cl-stars{display:none!important}
   .cl-x{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--cl-muted);transition:background .3s,color .3s,transform .4s var(--cl-ease)}
   .cl-x:hover{background:var(--cl-hover-soft);color:var(--cl-text);transform:rotate(90deg)}
@@ -873,12 +881,8 @@
   #cl-work-timer{font-size:10px!important;padding:3px 7px!important}
   /* снежный сугроб на шапке меню */
   #cl-panel{overflow:visible}
-  #cl-panel>.cl-head{border-radius:19px 19px 0 0;padding-top:19px}
+  #cl-panel>.cl-head{border-radius:19px 19px 0 0}
   #cl-panel>.cl-head+*{border-radius:0 0 19px 19px;overflow:hidden}
-  #cl-panel .cl-head::before{left:6px;right:6px;top:-17px;height:40px;clip-path:none;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAwIDUyJyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSdub25lJz48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9J2cnIHgxPScwJyB5MT0nMCcgeDI9JzAnIHkyPScxJz48c3RvcCBvZmZzZXQ9JzAnIHN0b3AtY29sb3I9JyNmZmYnLz48c3RvcCBvZmZzZXQ9Jy41NScgc3RvcC1jb2xvcj0nI2YyZjhmZicvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1jb2xvcj0nI2E5YzZlNCcvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9J00wIDMwIEMxMCAxMiA0MCA4IDcwIDE3IEM5NSAyIDE1MCAwIDE4NSAxNSBDMjE1IDYgMjUwIDggMjc1IDE5IEMzMTAgMCAzNzUgMSA0MTAgMTcgQzQ0MCA5IDQ3MCA3IDUwMCAxOCBDNTM1IDEgNjAwIDMgNjMwIDE2IEM2NjAgNyA2OTUgNiA3MjUgMTkgQzc2MCAyIDgyMCAwIDg1NSAxNiBDODg1IDggOTIwIDYgOTQ1IDE4IEM5NjUgMTAgOTkwIDEyIDEwMDAgMjQgTDEwMDAgMzAgQzk4NSA0MCA5NjUgMzAgOTQ1IDMxIEM5MjUgMzIgOTE1IDQ2IDkwMCAzNCBDODcwIDI4IDg0MCA0MCA4MTUgMzMgQzc5MCAyNyA3NzAgMzAgNzU1IDQyIEM3NDAgNTAgNzMwIDMyIDcwMCAzMSBDNjYwIDI5IDY0MCA0MCA2MTAgMzMgQzU4MCAyNyA1NTAgMzEgNTM1IDQ0IEM1MjIgNTAgNTEyIDMzIDQ4NSAzMiBDNDUwIDMwIDQyMCA0MSAzOTAgMzMgQzM2MCAyNyAzMzUgMzAgMzIwIDQwIEMzMDUgNDcgMjk1IDMxIDI2NSAzMSBDMjMwIDI5IDIwNSA0MiAxNzUgMzMgQzE0NSAyNyAxMjAgMzAgMTA4IDQ1IEM5NSA1MSA4NSAzMiA2MCAzMSBDMzUgMzAgMjAgNDAgMCAzNCBaJyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTAgMzAgQzEwIDEyIDQwIDggNzAgMTcgQzk1IDIgMTUwIDAgMTg1IDE1IEMyMTUgNiAyNTAgOCAyNzUgMTkgQzMxMCAwIDM3NSAxIDQxMCAxNyBDNDQwIDkgNDcwIDcgNTAwIDE4IEM1MzUgMSA2MDAgMyA2MzAgMTYgQzY2MCA3IDY5NSA2IDcyNSAxOSBDNzYwIDIgODIwIDAgODU1IDE2IEM4ODUgOCA5MjAgNiA5NDUgMTggQzk2NSAxMCA5OTAgMTIgMTAwMCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPScjZmZmJyBzdHJva2Utd2lkdGg9JzMnLz48L3N2Zz4=") center/100% 100% no-repeat;transform-origin:50% 75%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
-  #cl-panel.open .cl-head::before{animation:clSnowPile 25s ease-out both}
-  @keyframes clSnowPile{from{transform:scaleY(.8)}to{transform:scaleY(1)}}
-  #cl-panel .cl-head::after{display:none}
   /* ползунки, переключатели, прокрутка */
   .cl-range{-webkit-appearance:none;appearance:none;height:4px!important;border:0;border-radius:4px;background:linear-gradient(90deg,var(--cl-accent) var(--p,50%),rgba(127,127,127,.28) var(--p,50%))!important}
   .cl-range::-webkit-slider-thumb{width:14px!important;height:14px!important;background:#fff!important;border:0!important;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 2px 7px rgba(0,0,0,.35)!important;transition:box-shadow .2s,transform .2s}
@@ -915,9 +919,9 @@
   .pf-card .cl-btnp{margin-top:8px}
   .pf-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pf-tools .cl-in{flex:1;min-width:180px;margin:0}.pf-tools .cl-btnp{margin:0}
   .pf-size{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;font-size:13px}
-  #cl-size,#cl-ny-mode{display:flex;padding:3px;border-radius:10px;background:rgba(127,127,127,.14)}
-  #cl-size button,#cl-ny-mode button{border:0;background:none;color:inherit;font:700 12px system-ui;padding:6px 12px;border-radius:8px;cursor:pointer}
-  #cl-size button.act,#cl-ny-mode button.act{background:var(--cl-accent);color:var(--cl-on-accent)}
+  #cl-size{display:flex;padding:3px;border-radius:10px;background:rgba(127,127,127,.14)}
+  #cl-size button{border:0;background:none;color:inherit;font:700 12px system-ui;padding:6px 12px;border-radius:8px;cursor:pointer}
+  #cl-size button.act{background:var(--cl-accent);color:var(--cl-on-accent)}
   .pf-exit{display:flex;gap:8px;justify-content:center;margin-top:12px}
   #cl-toast-stack{top:70px}
   #cl-toast-stack[data-v=bottom]{top:auto;bottom:24px}
@@ -971,9 +975,6 @@
   .ac-ban{padding:8px 10px;margin-top:6px;border-radius:9px;border-left:3px solid #555;background:rgba(0,0,0,.25);font-size:12px}
   .ac-ban.on{border-left-color:#ef4444}.ac-ban em{display:block;font-style:normal;font-weight:800}
   .cl-media-window{position:relative}
-  .cl-frost{position:absolute;inset:0;pointer-events:none;z-index:25;overflow:hidden;border-radius:inherit;box-shadow:inset 0 0 14px rgba(190,228,255,.55),inset 0 0 0 1px rgba(225,244,255,.65)}
-  #cl-panel>.cl-frost{border-radius:19px}
-  .cl-frost i{position:absolute;opacity:.85}
   /* строки проверок: время сверху, текст на всю ширину */
   #cl-win .r{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 14px;padding:10px 14px;border:1px solid rgba(127,127,127,.22);border-radius:12px}
   #cl-win .r .d{font-size:11px;opacity:.65;flex:1}
@@ -992,8 +993,6 @@
   /* 6.4: буква вместо аватарки */
   .cl-letter{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;box-sizing:border-box;border-radius:50%;background:#0b0b0d;color:#fff;font-weight:800;line-height:1;user-select:none}
   /* без новогоднего режима */
-  :host(.cl-nony) #cl-panel .cl-head::before{display:none!important}
-  :host(.cl-nony) #cl-panel>.cl-head{padding-top:12px}
   /* анимации в закрытых окнах не крутятся */
   #cl-panel:not(.open) *,#cl-panel:not(.open),#cl-win:not(.open) *,#cl-release:not(.open) *{animation-play-state:paused!important}
   #cl-loginpill{position:fixed;right:16px;bottom:16px;padding:9px 14px;border-radius:8px;border:1px solid #333;background:#050505;color:#fff;font:700 12px/1 system-ui,sans-serif;cursor:pointer}
@@ -1026,14 +1025,19 @@
   #cl-panel:not(.open),#cl-win:not(.open),#cl-release:not(.open),#cl-auth-modal:not(.open),#cl-profile-media-modal:not(.open){content-visibility:hidden}
   .cl-line,.ac-log,.ch-item{content-visibility:auto;contain-intrinsic-size:auto 28px}
   #cl-loginpill{left:16px;right:auto!important}
+  .cl-moving{transition:none!important;will-change:translate;user-select:none}
   /* уведомления 1.0 */
-  .cl-toast{position:relative;overflow:hidden;pointer-events:auto;visibility:visible;display:grid;grid-template-columns:34px 1fr 18px;column-gap:12px;align-items:start;width:min(340px,92vw);box-sizing:border-box;margin:0 12px;padding:14px 14px 17px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:linear-gradient(160deg,#1d1d23,#0e0e11);color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.5);font-family:system-ui,sans-serif}
-  .cl-toast .t-ico{grid-row:1/3;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#9B2D30,#FF0000);color:#fff;font:900 15px/1 system-ui;font-style:normal}
-  .cl-toast b{grid-column:2;font-size:14px;font-weight:800;line-height:1.3;margin:0 0 3px}
-  .cl-toast span{grid-column:2;display:block;font-size:12.5px;font-weight:500;line-height:1.5;color:#b9b9c4}
-  .cl-toast .t-x{grid-column:3;grid-row:1;border:0;background:none;color:#75757f;cursor:pointer;padding:0;font-size:12px}
-  .cl-toast .t-x:hover{color:#fff}
-  .cl-toast u{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#9B2D30,#FF0000);transform-origin:left;animation:clToastBar linear forwards}
+  .cl-toast{position:relative;overflow:hidden;pointer-events:auto;visibility:visible;display:grid;grid-template-columns:44px 1fr 18px;column-gap:12px;align-items:center;width:min(340px,92vw);box-sizing:border-box;margin:0 14px;padding:16px 15px 21px;border:1px solid #6e0b10;border-radius:3px;background:radial-gradient(120% 140% at 0% 0%,#23070a 0%,#0c0709 55%,#050405 100%);color:#e9dfd3;box-shadow:inset 0 0 0 3px #080506,inset 0 0 0 4px rgba(190,30,40,.45),0 16px 42px rgba(0,0,0,.65);font-family:Georgia,'Times New Roman',serif}
+  .cl-toast .t-web{position:absolute;right:0;top:0;width:76px;height:76px;pointer-events:none;fill:none;stroke:rgba(233,223,211,.17);stroke-width:1}
+  .cl-toast .t-ico{grid-column:1;grid-row:1/3;width:32px;height:32px;margin:0 6px;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;border:1px solid #a3121a;background:linear-gradient(135deg,#2c080b,#0b0506);color:#ff3a44;box-shadow:0 0 10px rgba(163,18,26,.45)}
+  .cl-toast .t-ico svg{width:25px;height:25px;transform:rotate(-45deg);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .cl-toast .t-ico svg .b{fill:currentColor;stroke:none}
+  .cl-toast b{grid-column:2;font-size:15px;font-weight:700;font-variant:small-caps;letter-spacing:.07em;line-height:1.25;color:#f4e9dc}
+  .cl-toast span{grid-column:2;display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:#b5a69c}
+  .cl-toast .t-x{position:relative;grid-column:3;grid-row:1;align-self:start;border:0;background:none;color:#8d6f6f;cursor:pointer;padding:0;font-size:12px}
+  .cl-toast .t-x:hover{color:#ff5560}
+  .cl-toast .t-bar{position:absolute;left:14px;right:14px;bottom:9px;height:3px;background:rgba(233,223,211,.1)}
+  .cl-toast u{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4d0509,#c4121c 70%,#ff4a54);transform-origin:left;animation:clToastBar linear forwards}
   @keyframes clToastBar{to{transform:scaleX(0)}}
   /* 1.0: о скрипте */
   .about-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:0 6px}
@@ -1075,6 +1079,75 @@
   #cl-panel .cl-status *{color:var(--cl-head)!important;text-shadow:none!important}
   #cl-panel .cl-status .cl-dot{color:transparent!important}
   #cl-panel .tcard b,#cl-panel .fcard b,#cl-panel .cl-title-sm{color:var(--cl-head)!important;-webkit-text-fill-color:var(--cl-head)}
+  /* 1.2: шапка того же цвета, что и фон меню */
+  .cl-head,#cl-panel>.cl-head{background:transparent!important;border-bottom:1px solid color-mix(in srgb,var(--cl-text) 10%,transparent);padding-top:13px}
+  .cl-head .cl-title b{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;animation:none!important}
+  :host(.cl-light) .cl-head .cl-title b{background:#0b0b0d!important;padding:3px 10px;border-radius:8px}
+  .cl-head .cl-title>span{color:var(--cl-muted)!important}
+  .cl-head .cl-homever{color:var(--cl-text)!important;border-color:color-mix(in srgb,var(--cl-text) 20%,transparent)!important}
+  .cl-head .cl-x{color:var(--cl-text)!important}
+  /* 1.1: единый вид вкладок */
+  #cl-panel{--cl-line:color-mix(in srgb,var(--cl-text) 11%,transparent);--cl-soft:color-mix(in srgb,var(--cl-text) 4%,transparent)}
+  #cl-panel .cl-tab{border-radius:10px}
+  #cl-panel .cl-tab.act{font-weight:800}
+  #cl-panel .cl-tab:hover{transform:none}
+  #cl-panel .cl-card,#cl-panel .pf-card,#cl-panel .th-sec{border:1px solid var(--cl-line)!important;border-radius:14px!important;background:var(--cl-soft)}
+  #cl-panel .pf-card,#cl-panel .th-sec{padding:14px 16px;margin-bottom:10px}
+  #cl-panel .tcard,#cl-panel .fcard{border:1px solid var(--cl-line);border-radius:16px;background:var(--cl-soft)}
+  #cl-panel .tcard:hover,#cl-panel .fcard:hover{transform:translateY(-2px);border-color:var(--cl-accent)}
+  #cl-panel .cl-top{display:flex;align-items:center;gap:12px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--cl-line)}
+  #cl-panel .cl-top .cl-title-sm{font-size:18px;margin:0}
+  #cl-panel .cl-top [data-tback],#cl-panel .cl-top [data-back],#cl-panel #cl-mf-back{width:32px;height:32px;padding:0;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  #cl-panel .cl-in{height:38px;border-radius:10px;border:1px solid var(--cl-line)}
+  #cl-panel textarea.cl-in{height:auto}
+  #cl-panel .cl-in:focus{border-color:var(--cl-accent);outline:none}
+  #cl-panel .cl-btnp{border-radius:10px}
+  #cl-panel .cl-sw{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0}
+  #cl-panel .cl-sw+.cl-sw{border-top:1px solid var(--cl-line)}
+  #cl-panel *::-webkit-scrollbar{width:8px;height:8px}
+  #cl-panel *::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--cl-text) 22%,transparent);border-radius:8px}
+  /* 1.2: боковое меню из значков */
+  .cl-nav{width:68px;flex:0 0 68px;padding:14px 10px;align-items:center;gap:8px}
+  #cl-panel .cl-tab{width:44px;height:44px;flex:0 0 44px;padding:0;justify-content:center;border-radius:13px;position:relative}
+  #cl-panel .cl-tab>span{display:none}
+  #cl-panel .cl-tab svg{width:21px;height:21px;flex:0 0 21px}
+  #cl-panel .cl-tab:hover{transform:none}
+  #cl-panel .cl-tab.act{box-shadow:inset 0 0 0 1px var(--cl-accent)}
+  #cl-panel .cl-tab.upd::after{content:'';position:absolute;right:6px;top:6px;width:8px;height:8px;padding:0;margin:0;border-radius:50%}
+  /* 1.2: профиль */
+  .pv{width:100%;max-width:700px;margin:0 auto}
+  .pv-hero{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--cl-line);background:var(--cl-soft)}
+  .pv-cover{height:140px;cursor:pointer;background:linear-gradient(120deg,#2a0a0c,#7a0f14 55%,#15151a) center/cover no-repeat}
+  .pv-hero .cl-profile-banner-edit{top:12px;right:12px}
+  .pv-who{display:flex;align-items:flex-end;gap:16px;padding:0 20px 16px;margin-top:-46px;position:relative;pointer-events:none}
+  .pv-who>*{pointer-events:auto}
+  #cl-panel .pv-who #cl-av .cl-ring{display:block;background:var(--cl-panel)!important}
+  .pv-name{min-width:0;padding-top:52px}
+  .pv-name .cl-nick{font-size:24px;line-height:1.2}
+  .pv-srv{margin-top:4px;font-size:12px;color:var(--cl-muted)}
+  .pv-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+  #cl-panel .pv-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:82px;margin:0;padding:10px 6px;border:1px solid var(--cl-line);border-radius:14px;background:var(--cl-soft);text-align:center;position:relative}
+  .pv-stat b{font-size:18px;font-weight:900;color:var(--cl-head)}
+  .pv-stat small{font-size:11px;color:var(--cl-muted)}
+  .pv-actions{display:flex;gap:10px;margin-top:10px}
+  .pv-actions button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:12px;border:1px solid var(--cl-line);background:var(--cl-soft);color:var(--cl-text);font:800 13px system-ui;cursor:pointer}
+  .pv-actions button:hover{border-color:var(--cl-accent)}
+  .pv-actions svg,.pv-a i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .pv-title{margin:16px 2px 8px;font-size:14px;font-weight:900;color:var(--cl-head)}
+  .pv-ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .pv-a{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid var(--cl-line);background:var(--cl-soft)}
+  .pv-a>i{flex:0 0 44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--cl-text) 8%,transparent);color:var(--cl-muted)}
+  .pv-a>i svg{width:24px;height:24px}
+  .pv-a>div{flex:1;min-width:0}
+  .pv-a b{display:block;font-size:13px;line-height:1.3;color:var(--cl-head)}
+  .pv-a span{display:block;font-size:11.5px;color:var(--cl-muted)}
+  .pv-a em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:800;color:#d97706}
+  .pv-a u{display:block;margin-top:7px;height:4px;border-radius:4px;background:color-mix(in srgb,var(--cl-text) 10%,transparent);overflow:hidden}
+  .pv-a s{display:block;height:100%;background:#c40000;text-decoration:none}
+  .pv-a.got{border-color:rgba(245,158,11,.55)}
+  .pv-a.got>i{background:linear-gradient(135deg,#fbbf24,#d97706);color:#1b1203}
+  .cl-flametip{position:fixed!important;left:0;top:0;bottom:auto!important;z-index:2147483647!important}
+  .cl-flametip.show{opacity:1!important;visibility:visible!important;transform:none!important}
   `;
 
   const ICON = {
@@ -1244,24 +1317,42 @@
     return kws.some(k => toks.some(t => t.startsWith(kwStem(k)) || (k.length > 3 && lev(t, k) <= (k.length > 6 ? 2 : 1))));
   }
 
-  function makeDrag(el, handle) {
-    let on = false, sx = 0, sy = 0, tx = 0, ty = 0;
-    const apply = () => {
-      el.style.translate = `${tx}px ${ty}px`;
-      const r = el.getBoundingClientRect();
-      let fx = 0, fy = 0;
-      if (r.left < 0) fx = -r.left; else if (r.right > innerWidth) fx = innerWidth - r.right;
-      if (r.top < 0) fy = -r.top; else if (r.bottom > innerHeight) fy = innerHeight - r.bottom;
-      if (fx || fy) { tx += fx; ty += fy; el.style.translate = `${tx}px ${ty}px`; }
+  // Во время перетаскивания окно двигается только через translate на отдельном слое:
+  // без пересчёта разметки и перерисовки на каждое движение мыши.
+  function makeDrag(el, handle, onDrop) {
+    let on = false, sx = 0, sy = 0, tx = 0, ty = 0, minX = 0, maxX = 0, minY = 0, maxY = 0, moved = false;
+    const end = () => {
+      if (!on) return;
+      on = false;
+      el.classList.remove('cl-moving');
+      pauseGeo(false);
+      if (!moved || !onDrop) return;
+      onDrop(tx, ty);
+      tx = 0; ty = 0;
+      el.style.translate = '';
     };
     handle.style.cursor = 'move';
+    if (handle !== el) handle.style.touchAction = 'none';
     handle.addEventListener('pointerdown', e => {
-      if (e.target.closest('button,.cl-x,input,select,textarea,a')) return;
-      on = true; sx = e.clientX - tx; sy = e.clientY - ty;
+      if (e.button !== 0 || e.target.closest('button,.cl-x,input,select,textarea,a')) return;
+      // размеры читаются один раз в начале, а не на каждое движение
+      const r = el.getBoundingClientRect();
+      on = true; moved = false; sx = e.clientX - tx; sy = e.clientY - ty;
+      minX = tx - r.left; maxX = tx + innerWidth - r.right;
+      minY = ty - r.top; maxY = ty + innerHeight - r.bottom;
+      el.classList.add('cl-moving');
+      pauseGeo(true);
       handle.setPointerCapture(e.pointerId);
     });
-    handle.addEventListener('pointermove', e => { if (!on) return; tx = e.clientX - sx; ty = e.clientY - sy; apply(); });
-    handle.addEventListener('pointerup', () => { on = false; });
+    handle.addEventListener('pointermove', e => {
+      if (!on) return;
+      const x = Math.round(Math.max(minX, Math.min(e.clientX - sx, maxX)));
+      const y = Math.round(Math.max(minY, Math.min(e.clientY - sy, maxY)));
+      if (x === tx && y === ty) return;
+      tx = x; ty = y; moved = true;
+      el.style.translate = `${x}px ${y}px`;
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => handle.addEventListener(ev, end));
   }
 
   /* =========================================================
@@ -1615,33 +1706,11 @@
     bans.style.cssText = solid;
   }
 
-  const FROST_H = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyNDAnIGhlaWdodD0nMTYnPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0nZyc+PHN0b3Agb2Zmc2V0PScwJyBzdG9wLWNvbG9yPScjZWFmN2ZmJyBzdG9wLW9wYWNpdHk9Jy44Jy8+PHN0b3Agb2Zmc2V0PScxJyBzdG9wLWNvbG9yPScjYmZlM2ZmJyBzdG9wLW9wYWNpdHk9JzAnLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48Y2lyY2xlIGN4PScxJyBjeT0nMCcgcj0nNy43JyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTS0yLjAgNi4zTDAuMyAxMC43JyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMC42JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNjQnLz48Y2lyY2xlIGN4PScxMicgY3k9JzAnIHI9JzcuMicgZmlsbD0ndXJsKCNnKScvPjxjaXJjbGUgY3g9JzE4JyBjeT0nMCcgcj0nNi45JyBmaWxsPSd1cmwoI2cpJy8+PGNpcmNsZSBjeD0nMjknIGN5PScwJyByPSc0LjgnIGZpbGw9J3VybCgjZyknLz48Y2lyY2xlIGN4PSczMycgY3k9JzAnIHI9JzguNCcgZmlsbD0ndXJsKCNnKScvPjxjaXJjbGUgY3g9JzQ0JyBjeT0nMCcgcj0nOC44JyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTQzLjQgNS40TDQ2LjQgOC4wJyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMC45JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNDcnLz48Y2lyY2xlIGN4PSc1NicgY3k9JzAnIHI9JzUuNScgZmlsbD0ndXJsKCNnKScvPjxjaXJjbGUgY3g9JzYyJyBjeT0nMCcgcj0nNy4wJyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTY1LjMgNC4xTDY5LjIgNC4wJyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMS4wJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNTEnLz48Y2lyY2xlIGN4PSc3MScgY3k9JzAnIHI9JzYuNCcgZmlsbD0ndXJsKCNnKScvPjxjaXJjbGUgY3g9JzgyJyBjeT0nMCcgcj0nOC4yJyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTg2LjIgNC43TDkwLjYgNC43JyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMC42JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNTInLz48Y2lyY2xlIGN4PSc4OCcgY3k9JzAnIHI9JzguOCcgZmlsbD0ndXJsKCNnKScvPjxwYXRoIGQ9J005MC41IDUuM0w5NC42IDYuMycgc3Ryb2tlPScjZDllZmZmJyBzdHJva2Utd2lkdGg9JzAuOCcgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBvcGFjaXR5PScwLjcwJy8+PGNpcmNsZSBjeD0nOTknIGN5PScwJyByPSc3LjknIGZpbGw9J3VybCgjZyknLz48cGF0aCBkPSdNMTAyLjIgNC45TDEwNi4zIDUuNCcgc3Ryb2tlPScjZDllZmZmJyBzdHJva2Utd2lkdGg9JzAuNicgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBvcGFjaXR5PScwLjY2Jy8+PGNpcmNsZSBjeD0nMTA2JyBjeT0nMCcgcj0nNS43JyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTEwNC41IDYuNkwxMDcuOCAxMC4yJyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMC45JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNTEnLz48Y2lyY2xlIGN4PScxMTYnIGN5PScwJyByPSc0LjknIGZpbGw9J3VybCgjZyknLz48Y2lyY2xlIGN4PScxMjQnIGN5PScwJyByPSc0LjInIGZpbGw9J3VybCgjZyknLz48cGF0aCBkPSdNMTIxLjEgMy42TDEyMS44IDYuOCcgc3Ryb2tlPScjZDllZmZmJyBzdHJva2Utd2lkdGg9JzAuOScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBvcGFjaXR5PScwLjUzJy8+PGNpcmNsZSBjeD0nMTM1JyBjeT0nMCcgcj0nNi4xJyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTEzOC42IDUuNEwxNDMuNSA1LjcnIHN0cm9rZT0nI2Q5ZWZmZicgc3Ryb2tlLXdpZHRoPScxLjAnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgb3BhY2l0eT0nMC40MScvPjxjaXJjbGUgY3g9JzE0NScgY3k9JzAnIHI9JzguNycgZmlsbD0ndXJsKCNnKScvPjxwYXRoIGQ9J00xNDQuMyA1LjlMMTQ3LjIgOS4yJyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMC43JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNDMnLz48Y2lyY2xlIGN4PScxNTInIGN5PScwJyByPSc2LjMnIGZpbGw9J3VybCgjZyknLz48cGF0aCBkPSdNMTQ3LjcgNC45TDE0OC42IDkuNCcgc3Ryb2tlPScjZDllZmZmJyBzdHJva2Utd2lkdGg9JzAuOCcgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBvcGFjaXR5PScwLjcxJy8+PGNpcmNsZSBjeD0nMTYyJyBjeT0nMCcgcj0nNS41JyBmaWxsPSd1cmwoI2cpJy8+PGNpcmNsZSBjeD0nMTc0JyBjeT0nMCcgcj0nNy4xJyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTE3My44IDMuNUwxNzUuOCA1LjEnIHN0cm9rZT0nI2Q5ZWZmZicgc3Ryb2tlLXdpZHRoPScxLjAnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgb3BhY2l0eT0nMC40MycvPjxjaXJjbGUgY3g9JzE3OScgY3k9JzAnIHI9JzcuOScgZmlsbD0ndXJsKCNnKScvPjxwYXRoIGQ9J00xNzcuMSA1LjFMMTc5LjEgOC41JyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMC44JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNjEnLz48Y2lyY2xlIGN4PScxODgnIGN5PScwJyByPSc2LjQnIGZpbGw9J3VybCgjZyknLz48cGF0aCBkPSdNMTg1LjcgNS4xTDE4Ny43IDguNScgc3Ryb2tlPScjZDllZmZmJyBzdHJva2Utd2lkdGg9JzAuOScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBvcGFjaXR5PScwLjQ5Jy8+PGNpcmNsZSBjeD0nMTk1JyBjeT0nMCcgcj0nNi43JyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTE5Ni45IDUuMEwyMDAuNiA2LjMnIHN0cm9rZT0nI2Q5ZWZmZicgc3Ryb2tlLXdpZHRoPScwLjknIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgb3BhY2l0eT0nMC41NScvPjxjaXJjbGUgY3g9JzIwNicgY3k9JzAnIHI9JzcuMicgZmlsbD0ndXJsKCNnKScvPjxwYXRoIGQ9J00yMDQuMSA1LjlMMjA2LjUgOS43JyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMS4wJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNTEnLz48Y2lyY2xlIGN4PScyMTknIGN5PScwJyByPSc4LjgnIGZpbGw9J3VybCgjZyknLz48cGF0aCBkPSdNMjE4LjcgNC42TDIyMS4zIDYuNycgc3Ryb2tlPScjZDllZmZmJyBzdHJva2Utd2lkdGg9JzEuMScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBvcGFjaXR5PScwLjQ1Jy8+PGNpcmNsZSBjeD0nMjI2JyBjeT0nMCcgcj0nNy42JyBmaWxsPSd1cmwoI2cpJy8+PGNpcmNsZSBjeD0nMjM1JyBjeT0nMCcgcj0nNi4xJyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTIzNC4wIDUuOEwyMzYuOCA5LjAnIHN0cm9rZT0nI2Q5ZWZmZicgc3Ryb2tlLXdpZHRoPScwLjYnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgb3BhY2l0eT0nMC42MCcvPjxjaXJjbGUgY3g9JzEwNicgY3k9JzknIHI9JzAuNScgZmlsbD0nI2ZmZicgb3BhY2l0eT0nLjcnLz48Y2lyY2xlIGN4PScxMTMnIGN5PSc0JyByPScwLjQnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nNDYnIGN5PScxJyByPScwLjcnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nNTcnIGN5PScxMicgcj0nMC40JyBmaWxsPScjZmZmJyBvcGFjaXR5PScuNycvPjxjaXJjbGUgY3g9JzI4JyBjeT0nMTEnIHI9JzAuNicgZmlsbD0nI2ZmZicgb3BhY2l0eT0nLjcnLz48Y2lyY2xlIGN4PScxMzEnIGN5PSc1JyByPScwLjcnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nMTk1JyBjeT0nOScgcj0nMC42JyBmaWxsPScjZmZmJyBvcGFjaXR5PScuNycvPjxjaXJjbGUgY3g9JzIzMCcgY3k9JzEzJyByPScwLjgnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nMjYnIGN5PSc4JyByPScwLjgnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nOTAnIGN5PSc2JyByPScwLjUnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nMjMxJyBjeT0nMTInIHI9JzAuOCcgZmlsbD0nI2ZmZicgb3BhY2l0eT0nLjcnLz48Y2lyY2xlIGN4PScxMDAnIGN5PSc1JyByPScxLjAnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nMjknIGN5PSc4JyByPScwLjcnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nMycgY3k9JzcnIHI9JzAuNicgZmlsbD0nI2ZmZicgb3BhY2l0eT0nLjcnLz48Y2lyY2xlIGN4PSc2NCcgY3k9JzMnIHI9JzEuMCcgZmlsbD0nI2ZmZicgb3BhY2l0eT0nLjcnLz48Y2lyY2xlIGN4PScxNTUnIGN5PSc4JyByPScwLjgnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nMTI4JyBjeT0nNScgcj0nMC42JyBmaWxsPScjZmZmJyBvcGFjaXR5PScuNycvPjxjaXJjbGUgY3g9JzE3OScgY3k9JzgnIHI9JzAuNCcgZmlsbD0nI2ZmZicgb3BhY2l0eT0nLjcnLz48Y2lyY2xlIGN4PScyMTMnIGN5PSc4JyByPScwLjQnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nMTcwJyBjeT0nOScgcj0nMC43JyBmaWxsPScjZmZmJyBvcGFjaXR5PScuNycvPjwvc3ZnPg==';
-  const FROST_V = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScyNDAnPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0nZyc+PHN0b3Agb2Zmc2V0PScwJyBzdG9wLWNvbG9yPScjZWFmN2ZmJyBzdG9wLW9wYWNpdHk9Jy44Jy8+PHN0b3Agb2Zmc2V0PScxJyBzdG9wLWNvbG9yPScjYmZlM2ZmJyBzdG9wLW9wYWNpdHk9JzAnLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48ZyB0cmFuc2Zvcm09J21hdHJpeCgwIDEgMSAwIDAgMCknPjxjaXJjbGUgY3g9Jy0wJyBjeT0nMCcgcj0nNS45JyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTIuOSA1LjZMNy41IDYuNCcgc3Ryb2tlPScjZDllZmZmJyBzdHJva2Utd2lkdGg9JzEuMCcgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBvcGFjaXR5PScwLjQwJy8+PGNpcmNsZSBjeD0nOScgY3k9JzAnIHI9JzcuMScgZmlsbD0ndXJsKCNnKScvPjxwYXRoIGQ9J00xMS42IDMuMEwxNC4zIDMuMScgc3Ryb2tlPScjZDllZmZmJyBzdHJva2Utd2lkdGg9JzEuMCcgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBvcGFjaXR5PScwLjYzJy8+PGNpcmNsZSBjeD0nMTYnIGN5PScwJyByPSc0LjYnIGZpbGw9J3VybCgjZyknLz48cGF0aCBkPSdNMTYuNCA2LjdMMjAuMiA5LjgnIHN0cm9rZT0nI2Q5ZWZmZicgc3Ryb2tlLXdpZHRoPScwLjgnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgb3BhY2l0eT0nMC41OScvPjxjaXJjbGUgY3g9JzI1JyBjeT0nMCcgcj0nNS41JyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTIzLjIgNS41TDI1LjggOC43JyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMC43JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNTMnLz48Y2lyY2xlIGN4PSczNScgY3k9JzAnIHI9JzguMCcgZmlsbD0ndXJsKCNnKScvPjxwYXRoIGQ9J00zNy40IDYuMEw0Mi4wIDcuMScgc3Ryb2tlPScjZDllZmZmJyBzdHJva2Utd2lkdGg9JzAuOCcgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBvcGFjaXR5PScwLjY4Jy8+PGNpcmNsZSBjeD0nNDInIGN5PScwJyByPSc2LjEnIGZpbGw9J3VybCgjZyknLz48Y2lyY2xlIGN4PSc1NCcgY3k9JzAnIHI9JzguNScgZmlsbD0ndXJsKCNnKScvPjxjaXJjbGUgY3g9JzYwJyBjeT0nMCcgcj0nNC40JyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTYwLjEgNi43TDY0LjAgOS43JyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMC45JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNTMnLz48Y2lyY2xlIGN4PSc3MicgY3k9JzAnIHI9JzQuOScgZmlsbD0ndXJsKCNnKScvPjxwYXRoIGQ9J003MS40IDYuOEw3NC44IDEwLjUnIHN0cm9rZT0nI2Q5ZWZmZicgc3Ryb2tlLXdpZHRoPScwLjknIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgb3BhY2l0eT0nMC40MicvPjxjaXJjbGUgY3g9JzgwJyBjeT0nMCcgcj0nOS4wJyBmaWxsPSd1cmwoI2cpJy8+PGNpcmNsZSBjeD0nODgnIGN5PScwJyByPSc3LjEnIGZpbGw9J3VybCgjZyknLz48cGF0aCBkPSdNOTAuNiAyLjlMOTMuMyAzLjAnIHN0cm9rZT0nI2Q5ZWZmZicgc3Ryb2tlLXdpZHRoPScxLjAnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgb3BhY2l0eT0nMC42MicvPjxjaXJjbGUgY3g9Jzk4JyBjeT0nMCcgcj0nOC4zJyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTk3LjYgNC4xTDk5LjcgNi4yJyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMC45JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNTMnLz48Y2lyY2xlIGN4PScxMTAnIGN5PScwJyByPSc1LjYnIGZpbGw9J3VybCgjZyknLz48Y2lyY2xlIGN4PScxMTUnIGN5PScwJyByPSc3LjEnIGZpbGw9J3VybCgjZyknLz48cGF0aCBkPSdNMTE3LjcgNS4xTDEyMi4wIDUuNicgc3Ryb2tlPScjZDllZmZmJyBzdHJva2Utd2lkdGg9JzEuMCcgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBvcGFjaXR5PScwLjQxJy8+PGNpcmNsZSBjeD0nMTI3JyBjeT0nMCcgcj0nNS4yJyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTEyNi4wIDMuOEwxMjcuNSA2LjInIHN0cm9rZT0nI2Q5ZWZmZicgc3Ryb2tlLXdpZHRoPScwLjgnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgb3BhY2l0eT0nMC40NycvPjxjaXJjbGUgY3g9JzEzNycgY3k9JzAnIHI9JzUuOCcgZmlsbD0ndXJsKCNnKScvPjxjaXJjbGUgY3g9JzE0MScgY3k9JzAnIHI9JzguOScgZmlsbD0ndXJsKCNnKScvPjxwYXRoIGQ9J00xNDQuMyA2LjFMMTQ5LjIgNy4yJyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMC42JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNzInLz48Y2lyY2xlIGN4PScxNTEnIGN5PScwJyByPSc1LjknIGZpbGw9J3VybCgjZyknLz48cGF0aCBkPSdNMTUwLjIgNi45TDE1My42IDEwLjYnIHN0cm9rZT0nI2Q5ZWZmZicgc3Ryb2tlLXdpZHRoPScwLjknIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgb3BhY2l0eT0nMC41MScvPjxjaXJjbGUgY3g9JzE2MCcgY3k9JzAnIHI9JzYuOCcgZmlsbD0ndXJsKCNnKScvPjxjaXJjbGUgY3g9JzE3MycgY3k9JzAnIHI9JzUuOScgZmlsbD0ndXJsKCNnKScvPjxjaXJjbGUgY3g9JzE4MicgY3k9JzAnIHI9JzYuNScgZmlsbD0ndXJsKCNnKScvPjxjaXJjbGUgY3g9JzE5MCcgY3k9JzAnIHI9JzQuNCcgZmlsbD0ndXJsKCNnKScvPjxjaXJjbGUgY3g9JzE5OCcgY3k9JzAnIHI9JzYuOCcgZmlsbD0ndXJsKCNnKScvPjxjaXJjbGUgY3g9JzIwNycgY3k9JzAnIHI9JzguNycgZmlsbD0ndXJsKCNnKScvPjxwYXRoIGQ9J00yMTEuNiA1LjZMMjE2LjcgNS43JyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMC45JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNjgnLz48Y2lyY2xlIGN4PScyMTgnIGN5PScwJyByPSc0LjMnIGZpbGw9J3VybCgjZyknLz48cGF0aCBkPSdNMjE3LjUgNC41TDIxOS43IDcuMScgc3Ryb2tlPScjZDllZmZmJyBzdHJva2Utd2lkdGg9JzEuMCcgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBvcGFjaXR5PScwLjUwJy8+PGNpcmNsZSBjeD0nMjI2JyBjeT0nMCcgcj0nNi4zJyBmaWxsPSd1cmwoI2cpJy8+PHBhdGggZD0nTTIyNi4zIDUuMkwyMjkuMiA3LjQnIHN0cm9rZT0nI2Q5ZWZmZicgc3Ryb2tlLXdpZHRoPScwLjgnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgb3BhY2l0eT0nMC40MicvPjxjaXJjbGUgY3g9JzIzMicgY3k9JzAnIHI9JzguMScgZmlsbD0ndXJsKCNnKScvPjxwYXRoIGQ9J00yMzAuOCA0LjhMMjMyLjggNy45JyBzdHJva2U9JyNkOWVmZmYnIHN0cm9rZS13aWR0aD0nMC45JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIG9wYWNpdHk9JzAuNjgnLz48Y2lyY2xlIGN4PScxNjMnIGN5PSc2JyByPScwLjQnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nMTYnIGN5PSc1JyByPScwLjcnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nODAnIGN5PScxMCcgcj0nMC40JyBmaWxsPScjZmZmJyBvcGFjaXR5PScuNycvPjxjaXJjbGUgY3g9JzIzNycgY3k9JzExJyByPScwLjUnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nNDYnIGN5PSc0JyByPScwLjUnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nODknIGN5PScxMCcgcj0nMC43JyBmaWxsPScjZmZmJyBvcGFjaXR5PScuNycvPjxjaXJjbGUgY3g9JzU3JyBjeT0nNCcgcj0nMC43JyBmaWxsPScjZmZmJyBvcGFjaXR5PScuNycvPjxjaXJjbGUgY3g9JzUnIGN5PScyJyByPScwLjknIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nMTQ1JyBjeT0nNCcgcj0nMC40JyBmaWxsPScjZmZmJyBvcGFjaXR5PScuNycvPjxjaXJjbGUgY3g9JzIzNCcgY3k9JzEwJyByPScwLjknIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nMjMyJyBjeT0nMicgcj0nMC42JyBmaWxsPScjZmZmJyBvcGFjaXR5PScuNycvPjxjaXJjbGUgY3g9JzgzJyBjeT0nMTEnIHI9JzAuNicgZmlsbD0nI2ZmZicgb3BhY2l0eT0nLjcnLz48Y2lyY2xlIGN4PScxNDcnIGN5PSc4JyByPScwLjcnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nNDEnIGN5PSc4JyByPScwLjUnIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PGNpcmNsZSBjeD0nMTUwJyBjeT0nNScgcj0nMC43JyBmaWxsPScjZmZmJyBvcGFjaXR5PScuNycvPjxjaXJjbGUgY3g9JzE3NicgY3k9JzQnIHI9JzAuNycgZmlsbD0nI2ZmZicgb3BhY2l0eT0nLjcnLz48Y2lyY2xlIGN4PScxMTMnIGN5PScxMScgcj0nMC42JyBmaWxsPScjZmZmJyBvcGFjaXR5PScuNycvPjxjaXJjbGUgY3g9JzE3MicgY3k9JzQnIHI9JzAuNycgZmlsbD0nI2ZmZicgb3BhY2l0eT0nLjcnLz48Y2lyY2xlIGN4PScxMCcgY3k9JzMnIHI9JzAuNScgZmlsbD0nI2ZmZicgb3BhY2l0eT0nLjcnLz48Y2lyY2xlIGN4PScxNTYnIGN5PSc2JyByPScwLjknIGZpbGw9JyNmZmYnIG9wYWNpdHk9Jy43Jy8+PC9nPjwvc3ZnPg==';
-  // ледяная кромка по всему контуру окон скрипта
-  function addFrost(...hosts) {
-    hosts.forEach(host => {
-      if (!host || host.querySelector(':scope > .cl-frost')) return;
-      const box = document.createElement('div');
-      box.className = 'cl-frost';
-      box.innerHTML = `<i style="left:0;right:0;top:0;height:16px;background:url(${FROST_H}) repeat-x"></i>
-        <i style="left:0;right:0;bottom:0;height:16px;background:url(${FROST_H}) repeat-x;transform:scaleY(-1)"></i>
-        <i style="left:0;top:0;bottom:0;width:16px;background:url(${FROST_V}) repeat-y"></i>
-        <i style="right:0;top:0;bottom:0;width:16px;background:url(${FROST_V}) repeat-y;transform:scaleX(-1)"></i>`;
-      host.appendChild(box);
-    });
-  }
-  // 'max' - всё с полными эффектами, 'full' - всё облегчённое, 'lite' - только снег, 'off' - ничего
-  const nyMode = () => { const v = cfg('newYear'); return v === false || v === 'off' ? 'off' : (v === 'lite' || v === 'max' ? v : 'full'); };
-  const nyRich = () => nyMode() === 'max' || nyMode() === 'full';   // гирлянды, иней, сугроб
-  function syncNewYear(logged) {
-    const mode = nyMode();
-    uiHost.classList.toggle('cl-nony', !nyRich());
-    if (nyRich()) addFrost(q('#cl-panel'), q('#cl-win'), q('.cl-media-window'));
-    else qa('.cl-frost').forEach(el => el.remove());
-    qa('.cl-frost').forEach(el => { el.style.display = logged ? '' : 'none'; });
+  // снег виден только после входа
+  function syncSnow(logged) {
     const decor = document.getElementById('cl-ny-decor');
-    if (decor && (!logged || decor.dataset.mode !== mode)) decor.remove();
-    if (mode !== 'off' && logged) installSeasonalDecor();
+    if (!logged || !cfg('snow')) decor?.remove();
+    else if (!decor) installSnow();
   }
   let wasWorking = null, authDismissed = false;
   function applyAuthVisibility() {
@@ -1649,13 +1718,13 @@
     ['#cl-btn', '#cl-bubble', '#cl-toast-stack'].forEach(sel => { const el = q(sel); if (el) el.style.visibility = logged ? '' : 'hidden'; });
     const pill = q('#cl-loginpill');
     if (pill) pill.style.display = !logged && authDismissed && !q('#cl-auth-modal').classList.contains('open') ? '' : 'none';
-    syncNewYear(logged);
+    syncSnow(logged);
     const now = working();
     if (now || wasWorking === false) { wasWorking = now; return; }
     wasWorking = false;
     // доступа нет: всё, что скрипт показывал, убирается
     dropToasts();
-    q('#cl-bantip')?.classList.remove('show');
+    hideTip();
     ['#cl-win', '#cl-release', '#cl-upopup', '#cl-warn', '#cl-profile-media-modal'].forEach(sel => q(sel)?.classList.remove('open'));
     if (!logged) panel?.classList.remove('open');
     document.querySelectorAll('.cl-quick-privacy,.cl-marks,.cl-km').forEach(el => el.remove());
@@ -1776,6 +1845,7 @@
       let v = raw[k];
       if (typeof v === 'string') v = { g: false, c1: v, c2: v };
       out[k] = { ...DEF_THEME[k], ...(v || {}), g: false };
+      out[k].c1 = OLD_COLORS[String(out[k].c1).toLowerCase()] || out[k].c1;
     }
     return out;
   }
@@ -1802,6 +1872,7 @@
     set('--cl-fxc', panelLight ? '#000000' : '#ffffff');
     if (panel) panel.classList.toggle('cl-ag', !!(t.accent.g || t.hover.g));
     applyMenuBg();
+    uiHost.classList.toggle('cl-light', panelLight && !cfg('menuBg'));
     if (q('#cl-profbtn')) renderProfile();
   }
   // Свой фон меню: цвет и фон меню блокируются, надписи белые
@@ -1968,7 +2039,8 @@
     const life = ms || clamp(+toastSettings().duration || 5, 4, 10) * 1000;
     const el = document.createElement('div');
     el.className = 'cl-toast show';
-    el.innerHTML = `<em class="t-ico">${title === 'Внимание' ? '!' : '✓'}</em><b>${esc(title)}</b><span>${esc(message)}</span><button type="button" class="t-x" aria-label="Закрыть">✕</button><u style="animation-duration:${life}ms"></u>`;
+    const spider = '<path d="M12 1v6"/><circle class="b" cx="12" cy="9.500" r="2.200"/><ellipse class="b" cx="12" cy="15" rx="3.400" ry="4"/><path d="M10 10 6 7.500 4 10M9 12 4.500 11.500 2.500 15M9 14.500 5 16 4 20M10 17.500 8 20 8.500 22.500M14 10l4-2.500 2 2.500M15 12l4.500-.500 2 3.500M15 14.500l4 1.500 1 4M14 17.500l2 2.500-.500 2.500"/>';
+    el.innerHTML = `<i class="t-ico"><svg viewBox="0 0 24 24">${spider}</svg></i><svg class="t-web" viewBox="0 0 76 76" aria-hidden="true"><path d="M76 0 6 0M76 0 16 30M76 0 46 60M76 0 76 70M58 0Q60 7 60 8Q66 11 68 16Q72 18 76 18M40 0Q44 14 42 15Q53 20 56 31Q68 35 76 36M20 0Q27 22 25 22Q42 30 46 47Q62 53 76 54"/></svg><b>${esc(title)}</b><span>${esc(message)}</span><button type="button" class="t-x" aria-label="Закрыть">✕</button><div class="t-bar"><u style="animation-duration:${life}ms"></u></div>`;
     stack.replaceChildren(el);
     const slide = stack.dataset.style === 'slide';
     const away = slide ? `translateX(${stack.dataset.side?.startsWith('right') ? '' : '-'}110%)` : 'translateY(8px)';
@@ -1999,71 +2071,28 @@
     }
     setTimeout(() => { const release = q('#cl-release'); if (release) { GM_setValue('cl_release_celebrated_v6', true); release.classList.add('open'); } }, 900);
   }
-  function installSeasonalDecor() {
-    const now = new Date();
-    if (!(now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 10))) return;
+  function installSnow() {
     if (document.getElementById('cl-ny-decor')) return;
     if (!document.getElementById('cl-ny-style')) {
       const style = document.createElement('style'); style.id = 'cl-ny-style';
       style.textContent = `
-        #cl-ny-decor{position:fixed;inset:0;z-index:2147483645;pointer-events:none;overflow:visible;isolation:isolate}
+        #cl-ny-decor{position:fixed;inset:0;z-index:2147483645;pointer-events:none;overflow:hidden}
         #cl-ny-decor .cl-ny-snow{position:fixed;top:-28px;display:block;color:#fff;opacity:.88;line-height:1;animation:clSnowFall linear infinite;will-change:transform;user-select:none}
-        #cl-ny-decor .cl-ny-garland{position:fixed;top:0;left:0;width:52px;height:100vh;overflow:visible}
-        #cl-ny-decor .cl-ny-garland.cl-ny-right{left:auto;right:0;transform:scaleX(-1)}
-        #cl-ny-decor .cl-ny-wire{fill:none;stroke:#17241d;stroke-width:2.2;stroke-linecap:round;opacity:1}
-        #cl-ny-decor .cl-ny-socket{fill:#26372d;stroke:#aab8ad;stroke-width:.9}
-        #cl-ny-decor[data-mode=full] .cl-ny-garland{animation:clGarlandGlow 2s steps(2,jump-none) infinite;will-change:opacity}
-        #cl-ny-decor[data-mode=max] .cl-ny-snow{text-shadow:0 0 7px rgba(255,255,255,.95)}
-        #cl-ny-decor[data-mode=max] .cl-ny-wire{filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
-        #cl-ny-decor[data-mode=max] .cl-ny-halo{animation:clGarlandGlowMax 2.4s ease-in-out infinite}
-        @keyframes clGarlandGlowMax{0%,100%{opacity:.88;filter:brightness(1.35)}50%{opacity:1;filter:brightness(2.6)}}
-        #cl-ny-decor .cl-ny-bulb{opacity:1;stroke:rgba(255,255,255,.9);stroke-width:.9}
-        #cl-ny-decor .cl-ny-highlight{fill:#fff;opacity:1}
-        @keyframes clSnowFall{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(24px,${Math.round(innerHeight * 1.15)}px,0) rotate(260deg)}}
-        @keyframes clGarlandGlow{0%,100%{opacity:1}50%{opacity:.72}}
-        @media(max-width:700px){#cl-ny-decor .cl-ny-garland{width:38px}}
+        @keyframes clSnowFall{0%{transform:translate3d(0,-30px,0) rotate(0)}100%{transform:translate3d(60px,calc(100vh + 60px),0) rotate(360deg)}}
         @media(prefers-reduced-motion:reduce){#cl-ny-decor *{animation:none!important}}
       `;
       document.head.appendChild(style);
     }
     const decor = document.createElement('div');
     decor.id = 'cl-ny-decor';
-    decor.dataset.mode = nyMode();
     const flakes = ['❄', '✻', '❅', '·'];
     let snow = '';
-    for (let i = 0, count = nyMode() === 'max' ? 54 : 24; i < count; i++) {
+    for (let i = 0; i < 24; i++) {
       const size = 8 + Math.random() * 12;
       snow += `<span class="cl-ny-snow" style="left:${Math.random() * 100}%;animation-duration:${8 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s;font-size:${size}px">${flakes[i % flakes.length]}</span>`;
     }
-    const makeGarland = side => {
-      const colors = ['#ff4d5a', '#ffc53d', '#3ddc84', '#4db8ff', '#ff7ad9'];
-      const step = 92, height = Math.max(innerHeight, 560), count = Math.ceil(height / step) + 1;
-      let wire = 'M5 -10', bulbs = '';
-      for (let i = 0; i < count; i++) {
-        const y0 = -10 + i * step;
-        wire += ` Q30 ${y0 + step / 2} 5 ${y0 + step}`;
-        [.3, .7].forEach((t, k) => {
-          const x = 5 + 2 * (1 - t) * t * 25, y = y0 + step * t, n = i * 2 + k + (side === 'right' ? 2 : 0);
-          const c = colors[n % colors.length];
-          bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${k ? -48 : -72})">
-            <circle class="cl-ny-halo" cy="13" r="15" fill="url(#clh${side}${n % colors.length})" style="animation-delay:${(n * .37) % 2.4}s"/>
-            <rect x="-3" y="0" width="6" height="6" rx="1.5" fill="#c9a24a"/>
-            <path d="M0 5C6 8 6.5 15 0 23C-6.5 15 -6 8 0 5Z" fill="${c}"/>
-            <path d="M-2.4 10C-3.4 13 -2.6 16 -1.2 18" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".8"/></g>`;
-        });
-      }
-      const defs = colors.map((c, i) => `<radialGradient id="clh${side}${i}"><stop offset="0" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
-      return `<svg class="cl-ny-garland ${side === 'right' ? 'cl-ny-right' : 'cl-ny-left'}" viewBox="0 0 52 ${height}" preserveAspectRatio="xMinYMin slice" aria-hidden="true"><defs>${defs}</defs><path d="${wire}" fill="none" stroke="#2f5c3f" stroke-width="2.4"/>${bulbs}</svg>`;
-    };
-    decor.innerHTML = nyMode() === 'lite' ? snow : `${snow}${makeGarland('left')}${makeGarland('right')}`;
+    decor.innerHTML = snow;
     document.documentElement.appendChild(decor);
-    const today = dayKey(now);
-    if (isLogged() && nyRich() && GM_getValue('cl_ny_last_notice', '') !== today) {
-      GM_setValue('cl_ny_last_notice', today);
-      const next = new Date(now.getFullYear() + 1, 0, 1);
-      const daysLeft = Math.max(0, Math.ceil((next.getTime() - now.getTime()) / 86400000));
-      setTimeout(() => notify('До Нового года', `Осталось ${daysLeft} ${plural(daysLeft, ['день', 'дня', 'дней'])}.`), 1800);
-    }
   }
   function updateWorkTimer() {
     if (document.hidden) return;
@@ -2071,6 +2100,7 @@
     if (!timer) return;
     const acc = getAcc();
     if (!acc) { timer.style.display = 'none'; return; }
+    trackWork(acc);
     const timerKey = 'cl_work_session_started';
     let started = 0;
     try {
@@ -2214,13 +2244,76 @@
     const color = cfg('menuBg') ? 'rgba(127,127,127,.6)' : (ROLE_COLOR[curRole()] || ROLE_COLOR['Пользователь'])[0];
     return `<span class="cl-ring" style="border-color:${color}"><span class="cl-avclip" style="width:${size}px;height:${size}px">${avatarHtml(acc, size)}</span></span>`;
   }
+  const svgIco = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
+  const BUG_NICKS = ['young_nakamura'];   // кому «БагТрекер» выдан автором
+  const ACHIEVEMENTS = [
+    { id: 'coffee', name: 'Тебе кофейка не налить?', desc: '5 часов работы в логах',
+      icon: '<path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h1.500a2.500 2.500 0 0 1 0 5H16M8 3v3M12 3v3"/>',
+      progress: a => workSec(a) / (5 * 3600) },
+    { id: 'fashion', name: 'Теперь ты мамин модник', desc: 'Поставить аватарку и баннер',
+      icon: '<path d="M9 4 4 7l2 4 2-1v10h8V10l2 1 2-4-5-3a3 3 0 0 1-6 0z"/>',
+      progress: a => ((a.avatar ? 1 : 0) + (a.banner ? 1 : 0)) / 2 },
+    { id: 'elder', name: 'Старейшина', desc: '100 дней со скриптом',
+      icon: '<path d="M6 3h12M6 21h12M8 3v3c0 3 4 4 4 6s-4 3-4 6v3M16 3v3c0 3-4 4-4 6s4 3 4 6v3"/>',
+      progress: () => scriptDays() / 100 },
+    { id: 'tsar', name: 'Царь чтоли?', desc: 'Получить роль «Куратор»',
+      icon: '<path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z"/>',
+      progress: a => (posOf(a) === 'Куратор' ? 1 : 0) },
+    { id: 'bug', name: 'Ходячий БагТрекер', desc: 'Выдаётся автором скрипта',
+      icon: '<path d="M8 10a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM9.500 6.500 7.500 4M14.500 6.500l2-2.500M8 11 4 9.500M8 14H3.500M8.500 17 5 19.500M16 11l4-1.500M16 14h4.500M15.500 17l3.500 2.500M8 10h8"/>',
+      progress: a => (BUG_NICKS.includes(String(a.nick).toLowerCase()) ? 1 : 0) },
+  ];
+  const scriptDays = () => Math.max(1, dayDiff(GM_getValue('cl_first_day', dayKey(new Date())), dayKey(new Date())) + 1);
+  const workSec = acc => ((GM_getValue('cl_work_stats', {}) || {})[acc.key] || {}).sec || 0;
+  // Время в логах копится по аккаунту; отметка общая для всех вкладок, поэтому две вкладки не считаются дважды
+  function trackWork(acc) {
+    const all = GM_getValue('cl_work_stats', {}) || {}, now = Date.now();
+    const rec = all[acc.key] || { sec: 0, last: 0 };
+    const gap = now - rec.last;
+    if (gap < 15000) return;
+    if (gap < 45000) rec.sec += Math.round(gap / 1000);
+    rec.last = now;
+    all[acc.key] = rec;
+    GM_setValue('cl_work_stats', all);
+    checkAchievements();
+    if (panel?.classList.contains('open') && q('.cl-pane[data-pane=profile]').classList.contains('act')) renderAchievements();
+  }
+  function checkAchievements() {
+    const acc = getAcc();
+    if (!acc || !working()) return;
+    const all = GM_getValue('cl_ach', {}) || {}, mine = all[acc.key] || {};
+    const fresh = ACHIEVEMENTS.filter(a => !mine[a.id] && a.progress(acc) >= 1);
+    if (!fresh.length) return;
+    fresh.forEach(a => { mine[a.id] = dayKey(new Date()); });
+    all[acc.key] = mine;
+    GM_setValue('cl_ach', all);
+    fresh.forEach(a => notify('Достижение получено', a.name));
+  }
+  function renderAchievements() {
+    const acc = getAcc(), box = q('#pv-ach');
+    if (!acc || !box) return;
+    const mine = (GM_getValue('cl_ach', {}) || {})[acc.key] || {};
+    box.innerHTML = ACHIEVEMENTS.map(a => {
+      const got = mine[a.id], part = Math.min(1, a.progress(acc));
+      return `<div class="pv-a${got ? ' got' : ''}"><i>${svgIco(a.icon)}</i><div><b>${esc(a.name)}</b><span>${esc(a.desc)}</span>
+        ${got ? `<em>Получено ${got.split('-').reverse().join('.')}</em>` : `<u><s style="width:${Math.round(part * 100)}%"></s></u>`}</div></div>`;
+    }).join('');
+    const sec = workSec(acc);
+    q('#pv-days').textContent = scriptDays();
+    q('#pv-hours').textContent = sec < 3600 ? `${Math.floor(sec / 60)} мин` : `${Math.floor(sec / 3600)} ч`;
+    q('#pv-count').textContent = `${ACHIEVEMENTS.filter(a => mine[a.id]).length} / ${ACHIEVEMENTS.length}`;
+  }
+  const roleCover = role => {
+    const c = (ROLE_COLOR[role] || ROLE_COLOR['Пользователь'])[0];
+    return `background:linear-gradient(120deg,${mixHex(c, '#000000', 0.7)},${c} 58%,${mixHex(c, '#000000', 0.55)})`;
+  };
   function renderProfile() {
     const acc = getAcc();
     const days = (cfg('streak') || {}).days || 0;
     const t = tierOf(days);
     const role = acc ? curRole() : '';
     const plain = !!cfg('menuBg');
-    q('#cl-cover').style.cssText = acc && acc.banner ? bgFitStyle(acc.banner, bnFitOf(acc)) : '';
+    q('#cl-cover').style.cssText = acc && acc.banner ? bgFitStyle(acc.banner, bnFitOf(acc)) : roleCover(role);
     q('#cl-av').innerHTML = acc ? ringAv(acc, 118) : avatarHtml(acc, 124);
     q('#cl-profbtn-av').innerHTML = ringAv(acc, 40);
     renderProfileMediaPreview();
@@ -2233,14 +2326,16 @@
       ? `<span class="cl-badge" style="${plain ? 'background:rgba(127,127,127,.6)' : `background-image:${roleGrad(role)}`}">${esc(role)}</span>` : '';
     let conn = '';
     if (acc) {
-      conn += `<div class="cl-cline"><span>Сервер:</span><b>[${esc(acc.server)}] ${esc(serverName(acc.server))}</b></div>`;
+      conn += `<div class="pv-srv">[${esc(acc.server)}] ${esc(serverName(acc.server))}</div>`;
     }
     q('#cl-conn').innerHTML = `${conn}`;
-    q('#cl-flame').innerHTML = flameSvg(t, 44);
+    q('#cl-flame').innerHTML = flameSvg(t, 30);
     q('#cl-streakdays').textContent = `${days} ${plural(days, ['день', 'дня', 'дней'])}`;
     q('#cl-flametip').innerHTML = TIERS.filter(x => x.d > 0).map(x =>
       `<div class="cl-tline">${flameSvg(x, 22)}<em>${x.d} ${plural(x.d, ['день', 'дня', 'дней'])}</em><span>${x.name}</span></div>`).join('') +
       `<div class="cl-tnote"><p>Если не зайдете в течение ${STREAK_RESET_DAYS} дней - огонёк будет сброшен.</p><p>При достижении ${STREAK_PROTECT} дней - огонёк не сбросится.</p></div>`;
+    checkAchievements();
+    renderAchievements();
   }
   function renderProfileMediaPreview() {
     const acc = getAcc() || {};
@@ -2295,12 +2390,12 @@
     const acc = getAcc() || {};
     q('#cl-av-zone').innerHTML = avatarHtml(acc, 112);
     q('#cl-av-zone').style.borderColor = (ROLE_COLOR[curRole()] || ROLE_COLOR['Пользователь'])[0];
-    q('#cl-bn-prev').style.cssText = acc.banner ? bgFitStyle(acc.banner, bnFitOf(acc)) : '';
+    q('#cl-bn-prev').style.cssText = acc.banner ? bgFitStyle(acc.banner, bnFitOf(acc)) : roleCover(curRole()) + ';width:100%;height:100%';
     const af = fitOf(acc), bf = bnFitOf(acc);
     q('#fz-av').value = af.z; q('#fx-av').value = af.x; q('#fy-av').value = af.y;
     q('#fz-bn').value = bf.z; q('#fx-bn').value = bf.x; q('#fy-bn').value = bf.y;
     q('#cl-warnoff').checked = !!cfg('warnOff');
-    qa('#cl-ny-mode button').forEach(b => b.classList.toggle('act', b.dataset.ny === nyMode()));
+    q('#cl-snow').checked = !!cfg('snow');
     q('#cl-auto-login-settings').checked = !!cfg('autoLogin');
     if (acc.server) q('#cl-acc-server').value = acc.server;
     const posSel = q('#cl-acc-pos'), own = !!acc.isDeveloper;
@@ -2731,7 +2826,7 @@
   let verShown = 0;
   function renderVersions() {
     const e = CHANGELOG[verShown] || CHANGELOG[0];
-    const label = v => (v.version === RELEASE ? v.version : 'β ' + v.version.replace(/\.0$/, ''));
+    const label = v => (v.version === RELEASE || v.version.startsWith('1.') ? v.version : 'β ' + v.version.replace(/\.0$/, ''));
     q('#cl-verlist').innerHTML = `<div class="ver-tabs">${CHANGELOG.map((v, i) =>
         `<button type="button" data-ver="${i}" class="${v === e ? 'act' : ''}"><b>${esc(label(v))}</b><small>${esc((v.date || '').slice(0, 5))}</small></button>`).join('')}</div>
       <div class="ver-view">
@@ -2989,12 +3084,12 @@
         </div>
         <div class="cl-main">
           <div class="cl-nav">
-            <div class="cl-tab act" data-tab="home">${ICON.home}<span>Главная</span></div>
-            <div class="cl-tab" data-tab="settings">${ICON.gear}<span>Настройки</span></div>
-            <div class="cl-tab" data-tab="filters">${ICON.search}<span>Поиск</span></div>
-            <div class="cl-tab" data-tab="logs">${ICON.logs}<span>Логирование</span></div>
-            <div class="cl-tab" data-tab="offer">${ICON.chat}<span>Предложения</span></div>
-            <div class="cl-tab" data-tab="update">${ICON.info}<span>О скрипте</span></div>
+            <div class="cl-tab act" data-tab="home" title="Главная" aria-label="Главная">${ICON.home}<span>Главная</span></div>
+            <div class="cl-tab" data-tab="settings" title="Настройки" aria-label="Настройки">${ICON.gear}<span>Настройки</span></div>
+            <div class="cl-tab" data-tab="filters" title="Поиск" aria-label="Поиск">${ICON.search}<span>Поиск</span></div>
+            <div class="cl-tab" data-tab="logs" title="Логирование" aria-label="Логирование">${ICON.logs}<span>Логирование</span></div>
+            <div class="cl-tab" data-tab="offer" title="Предложения" aria-label="Предложения">${ICON.chat}<span>Предложения</span></div>
+            <div class="cl-tab" data-tab="update" title="О скрипте" aria-label="О скрипте">${ICON.info}<span>О скрипте</span></div>
             <div class="cl-navend"></div>
             <div class="cl-profbtn" id="cl-profbtn" title="Профиль"><span id="cl-profbtn-av"></span></div>
           </div>
@@ -3011,21 +3106,28 @@
             </div>
 
             <div class="cl-pane" data-pane="profile">
-              <div class="cl-profcard">
-                <div class="cl-cover" id="cl-cover" title="Нажмите, чтобы изменить баннер"></div>
-                <button class="cl-profile-banner-edit" id="cl-profile-banner-edit" type="button" title="Изменить баннер" aria-label="Изменить баннер">✎</button>
-                <button class="cl-gear" id="cl-goacc" title="Настройки профиля" aria-label="Настройки профиля">${ICON.gear}</button>
-                <div class="cl-cbody">
-                  <div class="cl-prow">
+              <div class="pv">
+                <div class="pv-hero">
+                  <div class="pv-cover" id="cl-cover" title="Нажмите, чтобы изменить баннер"></div>
+                  <button class="cl-profile-banner-edit" id="cl-profile-banner-edit" type="button" title="Изменить баннер" aria-label="Изменить баннер">✎</button>
+                  <div class="pv-who">
                     <div id="cl-av" class="cl-profile-avatar-edit" title="Нажмите, чтобы изменить аватар" aria-label="Изменить аватар"></div>
-                    <div class="cl-pinfo"><div class="cl-nick" id="cl-pnick">Гость</div><div id="cl-badges"></div></div>
-                  </div>
-                  <div class="cl-conn" id="cl-conn"></div>
-                  <div class="cl-flamewrap">
-                    <b id="cl-streakdays">0 дней</b><span id="cl-flame"></span>
-                    <div class="cl-flametip" id="cl-flametip"></div>
+                    <div class="pv-name"><div class="cl-nick" id="cl-pnick">Гость</div><div id="cl-badges"></div><div id="cl-conn"></div></div>
                   </div>
                 </div>
+                <div class="pv-stats">
+                  <div class="pv-stat cl-flamewrap"><span id="cl-flame"></span><b id="cl-streakdays">0 дней</b><small>огонёк</small><div class="cl-flametip" id="cl-flametip"></div></div>
+                  <div class="pv-stat"><b id="pv-days">0</b><small>дней со скриптом</small></div>
+                  <div class="pv-stat"><b id="pv-hours">0 мин</b><small>в логах</small></div>
+                  <div class="pv-stat"><b id="pv-count">0 / 5</b><small>достижений</small></div>
+                </div>
+                <div class="pv-actions">
+                  <button type="button" id="cl-goacc">${ICON.gear}<span>Настройки</span></button>
+                  <button type="button" data-go="security"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.500 7-4.500 7-9V6z"/></svg><span>Безопасность</span></button>
+                  <button type="button" data-go="info">${ICON.info}<span>Информация</span></button>
+                </div>
+                <div class="pv-title">Достижения</div>
+                <div class="pv-ach" id="pv-ach"></div>
               </div>
             </div>
 
@@ -3053,8 +3155,7 @@
 <div class="pf-card" data-sec="info"><div class="pf-title">Сервер и роль</div><label class="cl-lbl">Сервер</label><select class="cl-in" id="cl-acc-server">${serverOpts}</select><button class="cl-btnp small" id="cl-acc-servergo">Сохранить сервер</button><div class="cl-msg" id="cl-acc-msg1"></div><label class="cl-lbl">Моя роль</label><select class="cl-in" id="cl-acc-pos"></select><button class="cl-btnp small" id="cl-acc-posgo">Сохранить роль</button><div class="cl-msg" id="cl-acc-msg3"></div></div>
 <div class="pf-card" data-sec="security"><div class="pf-title">Никнейм</div><label class="cl-lbl">Новый ник</label><input class="cl-in" id="cl-acc-nick"><label class="cl-lbl">Пароль для подтверждения</label><input class="cl-in" id="cl-acc-pass1" type="password"><button class="cl-btnp small" id="cl-acc-nickgo">Сменить ник</button><div class="cl-msg" id="cl-acc-msg4"></div></div>
 <div class="pf-card" data-sec="security"><div class="pf-title">Пароль</div><label class="cl-lbl">Старый пароль</label><input class="cl-in" id="cl-acc-oldp" type="password"><label class="cl-lbl">Новый пароль (минимум 5 символов)</label><input class="cl-in" id="cl-acc-newp" type="password"><button class="cl-btnp small" id="cl-acc-passgo">Сменить пароль</button><div class="cl-msg" id="cl-acc-msg2"></div></div>
-<div class="pf-card pf-size" data-sec="account"><span>Новогодний режим</span><div id="cl-ny-mode" class="cl-size"><button type="button" data-ny="max">Мощный ПК</button><button type="button" data-ny="full">Обычный</button><button type="button" data-ny="lite">Только снег</button><button type="button" data-ny="off">Выкл</button></div></div>
-              <div class="pf-card" data-sec="account"><label class="cl-sw"><span>Не показывать предупреждение при запуске</span><input type="checkbox" id="cl-warnoff"></label><label class="cl-sw"><span>Автоматически входить в аккаунт</span><input type="checkbox" id="cl-auto-login-settings"></label></div>
+              <div class="pf-card" data-sec="account"><label class="cl-sw"><span>Снег на экране</span><input type="checkbox" id="cl-snow"></label><label class="cl-sw"><span>Не показывать уведомление о безопасности при входе</span><input type="checkbox" id="cl-warnoff"></label><label class="cl-sw"><span>Автоматически входить в аккаунт</span><input type="checkbox" id="cl-auto-login-settings"></label></div>
               <div data-sec="account" class="pf-exit"><button class="cl-btnp small sec danger" id="cl-logout">Выйти из аккаунта</button><button class="cl-btnp small sec danger" id="cl-delacc">Удалить аккаунт</button></div>
             </div>
 
@@ -3146,7 +3247,7 @@
                 <div class="cl-card" style="margin-top:0">
                   <div class="cl-secrow"><div class="cl-sec" style="margin:0">Вид меню</div>
                     <button class="cl-btnp small sec" id="cl-stock">Стоковый вид</button></div>
-                  <div class="cl-hint2" style="margin-top:0">Стоковый: чёрный фон, белый текст, белое наведение.</div>
+                  <div class="cl-hint2" style="margin-top:0">Стоковый: белый фон, чёрная обводка и наведение.</div>
                 </div>
                 ${themeSec('accent')}
                 ${themeSec('panel')}
@@ -3349,27 +3450,12 @@
     makeDrag(q('#cl-del-box'), q('#cl-del-box'));
     makeDrag(q('#cl-dead-box'), q('#cl-dead-box'));
 
-    /* Главное окно: перетаскивание за шапку */
-    const head = q('.cl-head');
-    let pDrag = false, px = 0, py = 0, plx = 0, ply = 0;
-    head.addEventListener('pointerdown', e => {
-      if (e.target.closest('.cl-x') || e.target.closest('button')) return;
-      pDrag = true;
-      px = e.clientX; py = e.clientY;
-      const r = panel.getBoundingClientRect();
-      plx = r.left; ply = r.top;
-      head.setPointerCapture(e.pointerId);
-    });
-    head.addEventListener('pointermove', e => {
-      if (!pDrag) return;
-      panel.style.left = clamp(plx + e.clientX - px, 0, innerWidth - panel.offsetWidth) + 'px';
-      panel.style.top = clamp(ply + e.clientY - py, 0, innerHeight - panel.offsetHeight) + 'px';
-    });
-    head.addEventListener('pointerup', () => {
-      if (!pDrag) return;
-      pDrag = false;
-      const r = panel.getBoundingClientRect();
-      setCfg('panelPos', { x: r.left, y: r.top });
+    /* Главное окно: перетаскивание за шапку, место запоминается после отпускания */
+    makeDrag(panel, q('.cl-head'), (dx, dy) => {
+      const x = panel.offsetLeft + dx, y = panel.offsetTop + dy;
+      panel.style.left = x + 'px';
+      panel.style.top = y + 'px';
+      setCfg('panelPos', { x, y });
     });
 
     /* Кнопка запуска: Alt + тянуть - перемещение, клик - меню */
@@ -3438,8 +3524,10 @@
     const authMsg = s => { q('#cl-a-msg').textContent = s; };
     async function authSubmit(mode) {
       // предупреждение при нажатии «Войти» / «Создать аккаунт»
-      showToast('Внимание', TERMS, 12000);
-      toastFree = Date.now() + 12700;
+      if (!cfg('warnOff')) {
+        showToast('Внимание', TERMS, 12000);
+        toastFree = Date.now() + 12700;
+      }
       const nick = q('#cl-a-nick').value.trim();
       const pass = q('#cl-a-pass').value;
       const server = detectSiteServer() || q('#cl-a-server').value;
@@ -3578,6 +3666,16 @@
 
     /* Профиль */
     q('#cl-goacc').onclick = () => openAccount('account');
+    qa('[data-go]').forEach(b => b.onclick = () => openAccount(b.dataset.go));
+    const flameTip = q('#cl-flametip'), flameTile = q('.cl-flamewrap');
+    ui.appendChild(flameTip);
+    flameTile.onmouseenter = () => {
+      const r = flameTile.getBoundingClientRect(), h = flameTip.offsetHeight, w = flameTip.offsetWidth;
+      flameTip.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+      flameTip.style.top = Math.max(8, r.top - h - 10 >= 8 ? r.top - h - 10 : Math.min(r.bottom + 10, innerHeight - h - 8)) + 'px';
+      flameTip.classList.add('show');
+    };
+    flameTile.onmouseleave = () => flameTip.classList.remove('show');
     q('#cl-av').onclick = () => openProfileMedia('avatar');
     q('#cl-profile-banner-edit').onclick = () => openProfileMedia('banner');
     q('#cl-cover').onclick = () => openProfileMedia('banner');
@@ -3588,8 +3686,8 @@
     q('#cl-acc-passgo').onclick = changePass;
     q('#cl-logout').onclick = logout;
     q('#cl-delacc').onclick = openDel;
+    q('#cl-snow').onchange = e => { setCfg('snow', e.target.checked); syncSnow(isLogged()); };
     q('#cl-warnoff').onchange = e => setCfg('warnOff', e.target.checked);
-    qa('#cl-ny-mode button').forEach(b => b.onclick = () => { setCfg('newYear', b.dataset.ny); applyAuthVisibility(); renderAccountForm(); });
     q('#cl-auto-login-settings').onchange = e => {
       const enabled = e.target.checked;
       setCfg('autoLogin', enabled);
@@ -4663,14 +4761,16 @@
     body[data-cl-btn] span.cl-quick-privacy button{opacity:1!important;text-shadow:none!important;box-shadow:none!important}
     body[data-cl-btn="white"] span.cl-quick-privacy button{background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;border:1px solid #c9c9d1!important}
     body[data-cl-btn="black"] span.cl-quick-privacy button{background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #4a4a52!important}
-    body[data-cl-btn="glass"] span.cl-quick-privacy button{background:transparent!important;color:#000!important;-webkit-text-fill-color:#000!important;border:1px solid rgba(0,0,0,.6)!important;text-shadow:0 0 4px #fff,0 0 8px #fff!important}
+    body[data-cl-btn="glass"] span.cl-quick-privacy button{background:rgba(255,255,255,.82)!important;color:#000!important;-webkit-text-fill-color:#000!important;border:1px solid rgba(0,0,0,.5)!important}
+    body[data-cl-btn] span.cl-quick-privacy button *{text-shadow:none!important;filter:none!important;-webkit-text-stroke:0!important}
     body[data-cl-btn] span.cl-quick-privacy button[aria-pressed="true"]{border:2px solid #7c3aed!important}
-    .cl-adm-site{animation:none!important;font-weight:900;background:linear-gradient(90deg,#fff,#555,#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 0 1px #888);animation:clAdm 4s linear infinite}
-    @keyframes clAdm{to{background-position:-200% 0}}
-    .cl-marks{display:inline-flex;align-items:center;gap:3px;margin-left:4px;vertical-align:middle;line-height:1;height:16px}.cl-ban-mark{font-size:12px}.cl-ban-mark[data-lvl]::after{content:attr(data-lvl);font:700 10px/1 system-ui,sans-serif;margin-left:2px}.cl-acc-btn{border:0;background:none;padding:0;margin:0;line-height:1;cursor:pointer;font-size:12px;opacity:.8}.cl-acc-btn:hover{opacity:1}
+    .cl-adm-site{font-weight:800;color:#c3c7d1!important;-webkit-text-fill-color:#c3c7d1!important}
+    .cl-marks{display:inline-flex;align-items:center;position:relative;z-index:5;margin:0 6px 0 16px;vertical-align:middle;line-height:1}.cl-ban-mark{display:inline-flex!important;align-items:center;padding:4px 6px!important;border-radius:7px;font-size:12px;cursor:help}.cl-ban-mark:hover{background:rgba(239,68,68,.18)}.cl-ban-mark[data-lvl]::after{content:attr(data-lvl);font:700 10px/1 system-ui,sans-serif;margin-left:3px}
+    .cl-marks,.cl-ban-mark{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
     .cl-ipwrap{display:inline-block;vertical-align:middle}
     .cl-km{display:inline-block;vertical-align:middle;margin-left:10px;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
     .cl-km:hover{text-decoration:underline}
+    .cl-km-rep .cl-km{display:none}
     .cl-km.g{color:#22c55e!important;-webkit-text-fill-color:#22c55e}.cl-km.y{color:#eab308!important;-webkit-text-fill-color:#eab308}.cl-km.r{color:#ef4444!important;-webkit-text-fill-color:#ef4444}`;
   document.head.appendChild(rowStyle);
 
@@ -4702,6 +4802,7 @@
     if (fresh.length && learnIds(server, fresh.map(r => r.textContent))) saveBans(server);
     const stamp = `${server}|${Object.keys(bans.ids).length}|${admins.size}|${bans.list.length}|${Object.keys(bans.ips).length}|${Object.keys(bans.twins2).length}`;
     const lastIpByNick = {};
+    const run = { key: '' };
     const rows = document.querySelectorAll('table tbody tr');
     const decorate = row => {
       const actionCell = row.children[1];
@@ -4712,24 +4813,23 @@
       }
       if (!actionCell) return;
       const nick = (whoOf(actionCell.textContent).match(/^[A-Za-z0-9_]+/) || ['?'])[0];
-      if (ipCell) queueDistance(ipCell, nick, lastIpByNick);
-      if (row.__clD === stamp) return;
+      if (ipCell) queueDistance(ipCell, nick, lastIpByNick, run);
+      // если сайт перерисовал строку и значок пропал, он ставится заново
+      if (row.__clD === stamp && (!row.__clMark || row.contains(row.__clMark))) return;
+      row.__clMark = null;
       row.__clD = stamp;
       row.querySelectorAll('.cl-marks').forEach(e => e.remove());
-      q('#cl-bantip')?.classList.remove('show');
       if (admins.size) wrapText(actionCell, NICK_RE, n => admins.has(n.toLowerCase()) ? mk('span', 'cl-adm-site', n) : document.createTextNode(n));
       // у админов кнопка пробива есть и в строках без слова «Игрок»
       const target = /^[A-Za-z0-9]+_[A-Za-z0-9]+$/.test(nick) ? nick : actionCell.querySelector('.cl-adm-site')?.textContent;
       if (!target) return;
-      const btnAcc = mk('button', 'cl-acc-btn', '👤');
-      btnAcc.type = 'button';
-      btnAcc.title = 'Информация об аккаунте ' + target;
-      btnAcc.onclick = e => { e.preventDefault(); e.stopPropagation(); openAccountWindow(target); };
       const ips = ipCell ? [...ipCell.querySelectorAll('.cl-ipv')].map(e => e.textContent) : [];
       const mark = banMark(bans, target, ips);
+      if (!mark) return;
       const marks = mk('span', 'cl-marks', '');
-      marks.append(...(mark ? [mark, btnAcc] : [btnAcc]));
+      marks.append(mark);
       placeAfterNick(actionCell, target, [marks]);
+      row.__clMark = marks;
     };
     const token = ++decoToken;
     let n = 0;
@@ -4748,8 +4848,10 @@
     while (walker.nextNode()) {
       const node = walker.currentNode, at = node.nodeValue.indexOf(nick);
       if (at < 0) continue;
-      const parent = node.parentElement;
-      if (parent !== cell && parent.textContent.trim() === nick) parent.after(...els);
+      // значок ставится снаружи всей обёртки ника, иначе наведение перехватывает сам ник
+      const onlyNick = e => e && e !== cell && /^\s*[A-Za-z0-9_]+(\s*\[[^\]]*\])?\s*$/.test(e.textContent);
+      let box = node.parentElement;
+      if (onlyNick(box)) { while (onlyNick(box.parentElement)) box = box.parentElement; box.after(...els); }
       else { node.splitText(at + nick.length); node.after(...els); }
       return;
     }
@@ -4779,19 +4881,26 @@
     }
     cell.append(el);
   }
-  function queueDistance(cell, nick, lastIpByNick) {
+  function queueDistance(cell, nick, lastIpByNick, run) {
     const spans = [...cell.querySelectorAll('.cl-ipv')];
-    if (!spans.length) return;
+    if (!spans.length) { run.key = ''; return; }
     const ips = spans.map(e => e.textContent);
     // две разные IP в ячейке (рег. и последний), иначе сравниваем с прошлым IP того же игрока на странице
     let from = ips[0], to = ips.find(ip => ip !== from);
     if (!to && lastIpByNick[nick] && lastIpByNick[nick] !== from) to = lastIpByNick[nick];
     if (nick !== '?') lastIpByNick[nick] = from;
+    // тот же аккаунт с теми же адресами строкой ниже: расстояние не повторяется
+    const key = nick === '?' ? '' : `${nick}|${ips.join()}`;
+    const repeat = key !== '' && key === run.key;
+    run.key = key;
+    cell.classList.toggle('cl-km-rep', repeat);
+    if (repeat) return;
     if (cell.__clKm) return;
     cell.__clKm = { from, to: to || from };
     if (!to && ips.length < 2) return;
     if (!to && isPublicIp(from)) return kmLabel(cell, '0 км', 'g', 'Адреса совпадают');
     if (!to || !isPublicIp(from) || !isPublicIp(to)) return kmLabel(cell, '— км', 'y', 'Адрес не определён (служебный IP)');
+    geoCells.add(cell);
     geoWatch.observe(cell);
   }
   function loadDistance(cell) {
@@ -4812,9 +4921,16 @@
       pageObserver?.takeRecords();
     });
   }
+  // Браузер проверяет все отслеживаемые ячейки на каждом кадре, поэтому на время перетаскивания слежка снимается
+  const geoCells = new Set();
+  function pauseGeo(pause) {
+    if (pause) return geoWatch.disconnect();
+    geoCells.forEach(cell => (cell.isConnected ? geoWatch.observe(cell) : geoCells.delete(cell)));
+  }
   const geoWatch = new IntersectionObserver(entries => entries.forEach(entry => {
     if (!entry.isIntersecting) return;
     geoWatch.unobserve(entry.target);
+    geoCells.delete(entry.target);
     loadDistance(entry.target);
   }), { rootMargin: '200px' });
 
@@ -4931,17 +5047,41 @@
   }
   const tipBox = document.createElement('div');
   tipBox.id = 'cl-bantip';
+  // Сайт может перерисовать строку прямо под курсором, поэтому подсказка держится не за сам значок,
+  // а за место, где он был: пока курсор там или на подсказке, она не исчезает. Клик закрепляет.
+  const TIPS = new Map();
+  let tipRect = null, tipPinned = false;
   function attachTip(el, html) {
-    el.addEventListener('mouseenter', () => {
-      if (!tipBox.isConnected) ui.appendChild(tipBox);
-      tipBox.innerHTML = html;
-      const r = el.getBoundingClientRect();
-      tipBox.classList.add('show');
-      tipBox.style.left = Math.max(8, Math.min(r.left, innerWidth - tipBox.offsetWidth - 8)) + 'px';
-      tipBox.style.top = (r.bottom + tipBox.offsetHeight + 12 > innerHeight ? r.top - tipBox.offsetHeight - 8 : r.bottom + 8) + 'px';
-    });
-    el.addEventListener('mouseleave', () => tipBox.classList.remove('show'));
+    let id = [...TIPS].find(([, v]) => v === html)?.[0];
+    if (!id) { id = 't' + (TIPS.size + 1); TIPS.set(id, html); }
+    el.dataset.clTip = id;
   }
+  function showTip(el) {
+    const html = TIPS.get(el.dataset.clTip);
+    if (!html) return;
+    if (!tipBox.isConnected) ui.appendChild(tipBox);
+    tipBox.innerHTML = html;
+    const r = el.getBoundingClientRect();
+    tipRect = r;
+    tipBox.classList.add('show');
+    tipBox.style.left = Math.max(8, Math.min(r.left, innerWidth - tipBox.offsetWidth - 8)) + 'px';
+    tipBox.style.top = (r.bottom + tipBox.offsetHeight + 12 > innerHeight ? Math.max(8, r.top - tipBox.offsetHeight - 8) : r.bottom + 8) + 'px';
+  }
+  function hideTip() { tipPinned = false; tipRect = null; tipBox.classList.remove('show'); }
+  const markOf = e => e.target?.closest?.('.cl-ban-mark');
+  document.addEventListener('mouseover', e => { const m = markOf(e); if (m && !tipPinned) showTip(m); }, true);
+  document.addEventListener('mousemove', e => {
+    if (!tipRect || tipPinned || markOf(e)) return;
+    const inside = (r, pad) => e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad;
+    if (!inside(tipRect, 10) && !inside(tipBox.getBoundingClientRect(), 10)) hideTip();
+  }, { passive: true });
+  document.addEventListener('click', e => {
+    const m = markOf(e);
+    if (!m) { if (tipPinned && e.target !== uiHost) hideTip(); return; }
+    e.preventDefault(); e.stopPropagation();
+    showTip(m); tipPinned = true;
+  }, true);
+  document.addEventListener('scroll', () => { if (tipRect) hideTip(); }, { passive: true, capture: true });
   // Совпадение IP перепроверяется по логам обоих аккаунтов до того, как показать значок
   let twinChain = Promise.resolve();
   const twinQueued = new Set();
@@ -5418,7 +5558,7 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden || !cfg('autoLogin')) return;
     const was = isLogged();
-    ['session', 'accounts', 'newYear'].forEach(k => delete cache[k]);
+    ['session', 'accounts'].forEach(k => delete cache[k]);
     if (was === isLogged()) return syncSite(false);
     safe(renderAuth);
     safe(applyBg);
